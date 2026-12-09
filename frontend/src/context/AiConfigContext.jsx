@@ -1,0 +1,100 @@
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { api } from '../services/api.js';
+
+const AiConfigContext = createContext(null);
+
+export const FALLBACK_MODELS = [
+  {
+    id: 'gemini-3.8-flash',
+    label: 'Gemini 3.8 Flash',
+    description: 'Fast, balanced reasoning and reliable structured execution'
+  },
+  {
+    id: 'gemini-3.5-flash-lite',
+    label: 'Gemini 3.5 Flash-Lite',
+    description: 'Ultra-fast, lightweight model for rapid passes and checks'
+  },
+  {
+    id: 'gemini-4-hydrogen',
+    label: 'Gemini 4 Hydrogen',
+    description: 'High-capability reasoning for complex strategy and critical audits'
+  }
+];
+
+const DEFAULT_STATUS = {
+  configured: false,
+  status: 'not_configured',
+  maskedKey: null,
+  source: 'none',
+  model: 'gemini-3.8-flash',
+  agentModels: {
+    mastermind: 'gemini-4-hydrogen',
+    workhorse: 'gemini-3.8-flash',
+    devilsAdvocate: 'gemini-4-hydrogen'
+  },
+  availableModels: FALLBACK_MODELS,
+  lastCheckedAt: null,
+  lastError: null
+};
+
+export function AiConfigProvider({ children }) {
+  const [aiStatus, setAiStatus] = useState(DEFAULT_STATUS);
+  const [loading, setLoading] = useState(true);
+  const [setupModalOpen, setSetupModalOpen] = useState(false);
+  const [demoModeSkipped, setDemoModeSkipped] = useState(false);
+
+  const refreshStatus = useCallback(async ({ openOnUnconfigured = false } = {}) => {
+    try {
+      const res = await api.getAiStatus();
+      setAiStatus(res);
+      if (!res.configured && openOnUnconfigured) {
+        setSetupModalOpen(true);
+      }
+      return res;
+    } catch {
+      setAiStatus((prev) => ({
+        ...prev,
+        status: 'connection_failed',
+        lastError: 'Unable to reach backend AI configuration service.'
+      }));
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshStatus({ openOnUnconfigured: true });
+  }, [refreshStatus]);
+
+  const openSetupModal = useCallback(() => setSetupModalOpen(true), []);
+  const closeSetupModal = useCallback(() => setSetupModalOpen(false), []);
+
+  const skipToDemoMode = useCallback(() => {
+    setDemoModeSkipped(true);
+    setSetupModalOpen(false);
+  }, []);
+
+  const value = {
+    aiStatus,
+    loading,
+    setupModalOpen,
+    demoModeSkipped,
+    isDemoMode: !loading && !aiStatus.configured,
+    setAiStatus,
+    refreshStatus,
+    openSetupModal,
+    closeSetupModal,
+    skipToDemoMode
+  };
+
+  return <AiConfigContext.Provider value={value}>{children}</AiConfigContext.Provider>;
+}
+
+export function useAiConfig() {
+  const ctx = useContext(AiConfigContext);
+  if (!ctx) {
+    throw new Error('useAiConfig must be used inside AiConfigProvider');
+  }
+  return ctx;
+}

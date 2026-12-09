@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: trio-ai-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: KEY_ENCRYPTION_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false

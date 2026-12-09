@@ -29,8 +29,14 @@ export const VALID_GEMINI_MODEL_IDS = AVAILABLE_GEMINI_MODELS.map((m) => m.id);
 
 export const env = {
   port: Number(process.env.PORT) || 5000,
+  host: process.env.HOST?.trim() || '0.0.0.0',
   nodeEnv: process.env.NODE_ENV || 'development',
-  frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
+  frontendUrl: process.env.FRONTEND_URL?.trim() || 'http://localhost:5173',
+  railwayPublicDomain: process.env.RAILWAY_PUBLIC_DOMAIN?.trim() || '',
+  serveFrontend: process.env.SERVE_FRONTEND !== 'false',
+  frontendDistPath: path.resolve(__dirname, '../../../frontend/dist'),
+  databaseUrl: process.env.DATABASE_URL?.trim() || '',
+  pgSslMode: process.env.PGSSLMODE?.trim() || '',
   geminiApiKey: process.env.GEMINI_API_KEY?.trim() || '',
   geminiModel: process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash',
   defaultAgentModels: {

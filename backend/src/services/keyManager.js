@@ -9,6 +9,7 @@ import {
   isGeminiEnvConfigured,
   isValidKeyShape
 } from '../config/env.js';
+import { getPool, initDatabase } from '../storage/postgres.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,11 +34,13 @@ export class KeyManager {
   constructor({
     keysFilePath = DEFAULT_KEYS_PATH,
     masterKeyPath = DEFAULT_MASTER_KEY_PATH,
-    encryptionSecret = env.keyEncryptionSecret
+    encryptionSecret = env.keyEncryptionSecret,
+    useDatabase = false
   } = {}) {
     this.keysFilePath = keysFilePath;
     this.masterKeyPath = masterKeyPath;
     this.encryptionSecret = encryptionSecret;
+    this.useDatabase = Boolean(useDatabase && env.databaseUrl);
     this.cachedEncryptionKey = null;
     this.cache = null;
     this.writeQueue = Promise.resolve();
@@ -103,6 +106,19 @@ export class KeyManager {
 
   async _ensureLoaded() {
     if (this.cache) return this.cache;
+    if (this.useDatabase) {
+      await initDatabase();
+      const pool = getPool();
+      const res = await pool.query(
+        'SELECT data FROM trio_ai_config WHERE config_key = $1',
+        ['key_store']
+      );
+      const parsed = res.rows[0]?.data;
+      this.cache = parsed && typeof parsed === 'object' ? parsed : { accounts: {} };
+      if (!this.cache.accounts) this.cache.accounts = {};
+      return this.cache;
+    }
+
     try {
       const raw = await fs.readFile(this.keysFilePath, 'utf-8');
       const parsed = JSON.parse(raw);
@@ -119,6 +135,20 @@ export class KeyManager {
   }
 
   async _flush() {
+    if (this.useDatabase) {
+      await initDatabase();
+      const pool = getPool();
+      await pool.query(
+        `INSERT INTO trio_ai_config (config_key, data, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (config_key) DO UPDATE
+         SET data = EXCLUDED.data,
+             updated_at = NOW()`,
+        ['key_store', JSON.stringify(this.cache)]
+      );
+      return;
+    }
+
     await fs.mkdir(path.dirname(this.keysFilePath), { recursive: true });
     const tmp = `${this.keysFilePath}.tmp`;
     await fs.writeFile(tmp, JSON.stringify(this.cache, null, 2), {
@@ -316,4 +346,6 @@ export class KeyManager {
   }
 }
 
-export const keyManager = new KeyManager();
+export const keyManager = new KeyManager({
+  useDatabase: Boolean(env.databaseUrl)
+});

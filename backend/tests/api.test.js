@@ -332,3 +332,36 @@ test('Full multi-agent orchestration, revision resolution, schedule selection, a
     await close();
   }
 });
+
+test('Root /health endpoint and SPA static fallback work in combined deployment mode', async () => {
+  const distTmp = await fs.mkdtemp(path.join(os.tmpdir(), 'trio-ai-dist-'));
+  await fs.writeFile(
+    path.join(distTmp, 'index.html'),
+    '<!doctype html><html><body>TRIO_SPA_OK</body></html>',
+    'utf-8'
+  );
+
+  const { baseUrl, close } = await startTestServer({
+    serveFrontend: true,
+    frontendDistDir: distTmp
+  });
+  const rootOrigin = baseUrl.replace(/\/api$/, '');
+  try {
+    const healthRes = await fetch(`${rootOrigin}/health`);
+    assert.equal(healthRes.status, 200);
+    const healthBody = await healthRes.json();
+    assert.equal(healthBody.status, 'ok');
+    assert.equal(healthBody.database.connected, true);
+
+    const spaRes = await fetch(`${rootOrigin}/events/abc-123`);
+    assert.equal(spaRes.status, 200);
+    const html = await spaRes.text();
+    assert.ok(html.includes('TRIO_SPA_OK'));
+
+    const missingApiRes = await fetch(`${baseUrl}/non-existent-endpoint`);
+    assert.equal(missingApiRes.status, 404);
+  } finally {
+    await close();
+    await fs.rm(distTmp, { recursive: true, force: true });
+  }
+});

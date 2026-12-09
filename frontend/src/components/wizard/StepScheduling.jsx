@@ -49,6 +49,7 @@ export function StepScheduling({ data, onChange, errors }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <button
           type="button"
+          aria-pressed={data.schedulingMode === 'USER_DEFINED'}
           onClick={() => onChange({ schedulingMode: 'USER_DEFINED' })}
           className={`rounded-xl border p-4 text-left transition-colors ${
             data.schedulingMode === 'USER_DEFINED'
@@ -57,7 +58,7 @@ export function StepScheduling({ data, onChange, errors }) {
           }`}
         >
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <Clock className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+            <Clock className="h-4 w-4 text-violet-600 dark:text-violet-400" aria-hidden="true" />
             <span>Option A: I Have Estimated Timings</span>
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
@@ -67,6 +68,7 @@ export function StepScheduling({ data, onChange, errors }) {
 
         <button
           type="button"
+          aria-pressed={data.schedulingMode === 'TRIO_OPTIMIZED'}
           onClick={() => onChange({ schedulingMode: 'TRIO_OPTIMIZED' })}
           className={`rounded-xl border p-4 text-left transition-colors ${
             data.schedulingMode === 'TRIO_OPTIMIZED'
@@ -75,7 +77,7 @@ export function StepScheduling({ data, onChange, errors }) {
           }`}
         >
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <Sparkles className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+            <Sparkles className="h-4 w-4 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
             <span>Option B: Let TRIO Decide</span>
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
@@ -108,10 +110,11 @@ export function StepScheduling({ data, onChange, errors }) {
       {/* Time Inputs */}
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className={`${WIZARD_LABEL_CLASS} !text-rose-700 dark:!text-rose-300`}>
+          <label htmlFor="wizard-earliest-start" className={`${WIZARD_LABEL_CLASS} !text-rose-700 dark:!text-rose-300`}>
             Earliest Permitted Start (Hard Limit) <span className="text-rose-500 dark:text-rose-400">*</span>
           </label>
           <input
+            id="wizard-earliest-start"
             type="time"
             value={data.earliestPermittedStart}
             onChange={(e) => onChange({ earliestPermittedStart: e.target.value })}
@@ -120,22 +123,27 @@ export function StepScheduling({ data, onChange, errors }) {
         </div>
 
         <div>
-          <label className={`${WIZARD_LABEL_CLASS} !text-rose-700 dark:!text-rose-300`}>
+          <label htmlFor="wizard-latest-finish" className={`${WIZARD_LABEL_CLASS} !text-rose-700 dark:!text-rose-300`}>
             Latest Permitted Finish (Hard Limit) <span className="text-rose-500 dark:text-rose-400">*</span>
           </label>
           <input
+            id="wizard-latest-finish"
             type="time"
             value={data.latestPermittedFinish}
             onChange={(e) => onChange({ latestPermittedFinish: e.target.value })}
+            aria-invalid={Boolean(errors.latestPermittedFinish)}
+            aria-describedby={errors.latestPermittedFinish ? 'wizard-latest-finish-error' : undefined}
             className={WIZARD_INPUT_CLASS}
           />
           {errors.latestPermittedFinish && (
-            <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">{errors.latestPermittedFinish}</p>
+            <p id="wizard-latest-finish-error" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+              {errors.latestPermittedFinish}
+            </p>
           )}
         </div>
 
         <div>
-          <label className={WIZARD_LABEL_CLASS}>
+          <label htmlFor="wizard-preferred-start" className={WIZARD_LABEL_CLASS}>
             Preferred Start Time{' '}
             {data.schedulingMode === 'USER_DEFINED' ? (
               <span className="text-rose-500 dark:text-rose-400">*</span>
@@ -144,18 +152,23 @@ export function StepScheduling({ data, onChange, errors }) {
             )}
           </label>
           <input
+            id="wizard-preferred-start"
             type="time"
             value={data.preferredStartTime || ''}
             onChange={(e) => onChange({ preferredStartTime: e.target.value })}
+            aria-invalid={Boolean(errors.preferredStartTime)}
+            aria-describedby={errors.preferredStartTime ? 'wizard-preferred-start-error' : undefined}
             className={WIZARD_INPUT_CLASS}
           />
           {errors.preferredStartTime && (
-            <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">{errors.preferredStartTime}</p>
+            <p id="wizard-preferred-start-error" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+              {errors.preferredStartTime}
+            </p>
           )}
         </div>
 
         <div>
-          <label className={WIZARD_LABEL_CLASS}>
+          <label htmlFor="wizard-preferred-finish" className={WIZARD_LABEL_CLASS}>
             Preferred Finish Time{' '}
             {data.schedulingMode === 'USER_DEFINED' ? (
               <span className="text-rose-500 dark:text-rose-400">*</span>
@@ -164,13 +177,18 @@ export function StepScheduling({ data, onChange, errors }) {
             )}
           </label>
           <input
+            id="wizard-preferred-finish"
             type="time"
             value={data.preferredEndTime || ''}
             onChange={(e) => onChange({ preferredEndTime: e.target.value })}
+            aria-invalid={Boolean(errors.preferredEndTime)}
+            aria-describedby={errors.preferredEndTime ? 'wizard-preferred-end-error' : undefined}
             className={WIZARD_INPUT_CLASS}
           />
           {errors.preferredEndTime && (
-            <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">{errors.preferredEndTime}</p>
+            <p id="wizard-preferred-end-error" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+              {errors.preferredEndTime}
+            </p>
           )}
         </div>
       </div>

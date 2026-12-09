@@ -365,3 +365,255 @@ test('Root /health endpoint and SPA static fallback work in combined deployment 
     await fs.rm(distTmp, { recursive: true, force: true });
   }
 });
+
+test('API validates event IDs, prevents concurrent revisions (409), preserves partial state on Workhorse failure, and enforces 3-cycle cap', async () => {
+  // Helper payload
+  const basePayload = {
+    sync: true,
+    input: {
+      eventName: 'Reliability & Edge Audit',
+      eventType: 'Conference',
+      startDate: '2026-12-09',
+      guestCount: 120,
+      totalBudget: 100000,
+      currency: 'INR',
+      durationDays: 1,
+      schedulingMode: 'USER_DEFINED',
+      preferredStartTime: '09:00',
+      preferredEndTime: '17:00',
+      earliestPermittedStart: '08:00',
+      latestPermittedFinish: '18:00'
+    }
+  };
+
+  // 1. Mid-pipeline failure: Mastermind succeeds, Workhorse throws with raw key in error
+  const leakedKey = 'AIzaSyShouldNeverAppearInEventErrors123';
+  const workhorseFailLlm = async ({ agentName }) => {
+    if (agentName === 'MASTERMIND') {
+      return {
+        modelUsed: 'test-stub',
+        data: {
+          eventObjectives: ['Preserved strategic objective'],
+          activities: [
+            {
+              id: 'a1',
+              name: 'Keynote',
+              category: 'Plenary',
+              dayPreference: 1,
+              estimatedDurationMinutes: 60,
+              isEstimatedDuration: false,
+              isFixed: false,
+              fixedStartTime: null,
+              dependencies: [],
+              priority: 'Critical',
+              requiredResources: ['Stage'],
+              suggestedResponsibility: 'Lead',
+              canRunInParallel: false,
+              notes: ''
+            }
+          ],
+          taskBreakdown: [],
+          preparationRequirements: [],
+          schedulingConstraints: [],
+          dayDistributionStrategy: 'Single day'
+        }
+      };
+    }
+    throw new Error(`Upstream failed for key ${leakedKey}`);
+  };
+
+  const srv1 = await startTestServer({ llmGenerate: workhorseFailLlm, requireLiveKey: false });
+  try {
+    // Malformed event ID -> 400
+    const badIdRes = await fetch(`${srv1.baseUrl}/events/bad!id%20here`);
+    assert.equal(badIdRes.status, 400);
+    const badIdBody = await badIdRes.json();
+    assert.equal(badIdBody.code, 'VALIDATION_ERROR');
+
+    // Trigger Workhorse failure -> returns redacted error & preserves partial Mastermind state in store
+    const failGenRes = await fetch(`${srv1.baseUrl}/events/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(basePayload)
+    });
+    assert.equal(failGenRes.status, 500);
+    const failErrBody = await failGenRes.json();
+    assert.equal(JSON.stringify(failErrBody).includes(leakedKey), false);
+
+    const listRes = await fetch(`${srv1.baseUrl}/events`);
+    assert.equal(listRes.status, 200);
+    const listBody = await listRes.json();
+    const failedId = listBody.events[0].id;
+    const detailRes = await fetch(`${srv1.baseUrl}/events/${failedId}`);
+    assert.equal(detailRes.status, 200);
+    const { event: failedEvent } = await detailRes.json();
+    assert.equal(failedEvent.pipelineStatus, 'failed');
+    assert.equal(failedEvent.agentStatuses.mastermind, 'Completed');
+    assert.equal(failedEvent.agentStatuses.workhorse, 'Failed');
+    assert.ok(failedEvent.mastermindOutput?.eventObjectives?.includes('Preserved strategic objective'));
+  } finally {
+    await srv1.close();
+  }
+
+  // 2. 3-cycle revision cap + unresolved critical issues prevent VERIFIED + concurrent 409 lock + budget edit rerun
+  let whRuns = 0;
+  let daRuns = 0;
+  let releaseHold;
+  let holdSecondRevision = false;
+
+  const persistentCritLlm = async ({ agentName }) => {
+    if (agentName === 'MASTERMIND') {
+      return {
+        modelUsed: 'test-stub',
+        data: {
+          eventObjectives: ['Cap check objective'],
+          activities: [
+            {
+              id: 'a1',
+              name: 'Opening Keynote',
+              category: 'Plenary',
+              dayPreference: 1,
+              estimatedDurationMinutes: 60,
+              isEstimatedDuration: false,
+              isFixed: false,
+              fixedStartTime: null,
+              dependencies: [],
+              priority: 'Critical',
+              requiredResources: ['Stage'],
+              suggestedResponsibility: 'Host',
+              canRunInParallel: false,
+              notes: ''
+            }
+          ],
+          taskBreakdown: [],
+          preparationRequirements: [],
+          schedulingConstraints: [],
+          dayDistributionStrategy: 'Single day'
+        }
+      };
+    }
+    if (agentName === 'WORKHORSE') {
+      if (holdSecondRevision) {
+        await new Promise((resolve) => {
+          releaseHold = resolve;
+        });
+      }
+      whRuns++;
+      return {
+        modelUsed: 'test-stub',
+        data: {
+          executionSummary: `Run ${whRuns}`,
+          dayWiseSchedule: [
+            {
+              dayNumber: 1,
+              date: '2026-12-09',
+              items: [
+                {
+                  id: 'k1',
+                  activityId: 'a1',
+                  name: 'Opening Keynote',
+                  type: 'activity',
+                  startTime: '09:00',
+                  endTime: '10:00',
+                  durationMinutes: 60,
+                  responsibility: 'Host',
+                  requiredResources: ['Stage'],
+                  notes: '',
+                  isEstimated: false
+                }
+              ]
+            }
+          ],
+          budgetAllocation: [
+            { category: 'Venue', allocatedAmount: 50000, rationale: 'Hall', isEstimate: true },
+            { category: 'Emergency reserve', allocatedAmount: 10000, rationale: 'Reserve', isEstimate: true }
+          ],
+          preparationChecklist: [],
+          assignedResponsibilities: [],
+          potentialExecutionRisks: [],
+          alternativeArrangements: []
+        }
+      };
+    }
+    daRuns++;
+    return {
+      modelUsed: 'test-stub',
+      data: {
+        auditSummary: 'Critical issue persists.',
+        overallAssessment: 'CRITICAL_CONCERNS',
+        issues: [
+          {
+            issueId: 'CRIT-PERSIST',
+            issueDescription: 'Backup generator missing for stage power.',
+            severity: 'Critical',
+            affectedTask: 'Power Backup',
+            reason: 'Risk of outage',
+            suggestedCorrection: 'Add backup generator to equipment plan.',
+            mandatoryRevision: true
+          }
+        ]
+      }
+    };
+  };
+
+  const srv2 = await startTestServer({ llmGenerate: persistentCritLlm, requireLiveKey: false });
+  try {
+    const capRes = await fetch(`${srv2.baseUrl}/events/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(basePayload)
+    });
+    assert.equal(capRes.status, 200);
+    const { eventId, event } = await capRes.json();
+    // 1 initial pass + 3 revision cycles = 4 Workhorse & 4 Devil's Advocate calls
+    assert.equal(whRuns, 4);
+    assert.equal(daRuns, 4);
+    assert.equal(event.currentCycle, 3);
+    assert.equal(event.verification.verificationStatus, 'UNVERIFIED');
+    assert.ok(event.unresolvedIssues.some((i) => i.issueId === 'CRIT-PERSIST'));
+
+    // Concurrent revision guard -> second request while first is held returns 409
+    holdSecondRevision = true;
+    const rev1Promise = fetch(`${srv2.baseUrl}/events/${eventId}/revise`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        instructions: 'Increase total budget to 150000',
+        updatedInput: { totalBudget: 150000 }
+      })
+    });
+    // Wait until Workhorse hold promise is registered
+    while (!releaseHold) {
+      await new Promise((r) => setTimeout(r, 15));
+    }
+    const rev2Res = await fetch(`${srv2.baseUrl}/events/${eventId}/revise`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ instructions: 'Conflicting revision' })
+    });
+    assert.equal(rev2Res.status, 409);
+    const rev2Body = await rev2Res.json();
+    assert.ok(['REVISION_IN_PROGRESS', 'PIPELINE_ALREADY_RUNNING'].includes(rev2Body.code));
+
+    holdSecondRevision = false;
+    releaseHold();
+    const rev1Res = await rev1Promise;
+    assert.equal(rev1Res.status, 202);
+
+    let revisedEvent = null;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const pollRes = await fetch(`${srv2.baseUrl}/events/${eventId}`);
+      const pollBody = await pollRes.json();
+      if (pollBody.event.pipelineStatus !== 'running') {
+        revisedEvent = pollBody.event;
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    assert.ok(revisedEvent);
+    assert.equal(revisedEvent.input.totalBudget, 150000);
+    assert.equal(revisedEvent.verification.budgetAnalysis.totalBudget, 150000);
+  } finally {
+    await srv2.close();
+  }
+});

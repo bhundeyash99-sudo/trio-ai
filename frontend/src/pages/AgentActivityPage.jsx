@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FileText, Plus } from 'lucide-react';
 import { api } from '../services/api.js';
 import { useEventTheme } from '../context/EventThemeContext.jsx';
+import { useAgentPipelinePolling } from '../hooks/useAgentPipelinePolling.js';
 import { EmptyState } from '../components/common/EmptyState.jsx';
 import { ErrorBanner } from '../components/common/ErrorBanner.jsx';
 import { AgentActivityTab } from '../components/workspace/AgentActivityTab.jsx';
@@ -71,65 +72,21 @@ export function AgentActivityPage() {
     }
   }, [selectedEvent?.input?.eventType, selectedEvent?.input?.eventName, applyEventTheme]);
 
-  // Poll ONLY while the selected event is actively running; stop immediately once finished
-  useEffect(() => {
-    if (!selectedId || selectedEvent?.pipelineStatus !== 'running') return undefined;
+  const handleAgentUpdate = useCallback((ag) => {
+    setSelectedEvent((prev) => (prev ? { ...prev, ...ag } : prev));
+  }, []);
 
-    const controller = new AbortController();
-    let timeoutId = null;
-    let failureCount = 0;
-    const BASE_POLL_MS = 2500;
-    const MAX_CONSECUTIVE_FAILURES = 5;
+  const handlePipelineCompleted = useCallback((completedEvent) => {
+    setSelectedEvent(completedEvent);
+  }, []);
 
-    const scheduleNext = (delayMs) => {
-      if (controller.signal.aborted) return;
-      timeoutId = setTimeout(pollOnce, delayMs);
-    };
-
-    const pollOnce = async () => {
-      if (controller.signal.aborted) return;
-      try {
-        const ag = await api.getEventAgents(selectedId, {
-          signal: controller.signal,
-          bypassCache: true
-        });
-        if (controller.signal.aborted) return;
-
-        failureCount = 0;
-        setSelectedEvent((prev) => (prev ? { ...prev, ...ag } : prev));
-        if (ag.pipelineStatus !== 'running') {
-          const full = await api.getEvent(selectedId, {
-            signal: controller.signal,
-            bypassCache: true
-          });
-          if (!controller.signal.aborted) {
-            setSelectedEvent(full.event);
-          }
-          return;
-        }
-        scheduleNext(BASE_POLL_MS);
-      } catch (err) {
-        if (err.name === 'AbortError' || controller.signal.aborted) return;
-        failureCount += 1;
-        if (failureCount >= MAX_CONSECUTIVE_FAILURES) {
-          setError(`${err.message} (Polling paused after repeated errors.)`);
-          return;
-        }
-        const backoffMs =
-          err.status === 429 && err.retryAfterSeconds
-            ? Math.min(30000, err.retryAfterSeconds * 1000)
-            : Math.min(30000, BASE_POLL_MS * 2 ** failureCount);
-        scheduleNext(backoffMs);
-      }
-    };
-
-    scheduleNext(BASE_POLL_MS);
-
-    return () => {
-      controller.abort();
-      if (timeoutId) clearTimeout(timeoutId);
-    };
-  }, [selectedId, selectedEvent?.pipelineStatus]);
+  useAgentPipelinePolling({
+    eventId: selectedId,
+    pipelineStatus: selectedEvent?.pipelineStatus,
+    onAgentUpdate: handleAgentUpdate,
+    onCompleted: handlePipelineCompleted,
+    onError: setError
+  });
 
   return (
     <div className="space-y-6">

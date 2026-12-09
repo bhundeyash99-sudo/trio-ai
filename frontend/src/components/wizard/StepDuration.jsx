@@ -30,6 +30,7 @@ export function StepDuration({ data, onChange, errors }) {
             <button
               key={preset.days}
               type="button"
+              aria-pressed={active}
               onClick={() => onChange({ durationDays: preset.days })}
               className={`rounded-xl border p-4 text-left transition-colors ${
                 active
@@ -50,12 +51,15 @@ export function StepDuration({ data, onChange, errors }) {
               : 'border-slate-200 bg-slate-50 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0b111d] dark:hover:border-slate-700'
           }`}
         >
-          <label className="block text-sm font-semibold text-slate-900 dark:text-slate-200">Custom Days</label>
+          <label htmlFor="wizard-custom-days" className="block text-sm font-semibold text-slate-900 dark:text-slate-200">Custom Days</label>
           <div className="mt-2 flex items-center gap-2">
             <input
+              id="wizard-custom-days"
               type="number"
               min={1}
               max={14}
+              aria-invalid={Boolean(errors.durationDays)}
+              aria-describedby={errors.durationDays ? 'wizard-duration-error' : undefined}
               value={data.durationDays === '' ? '' : data.durationDays}
               onChange={(e) => {
                 const raw = e.target.value;
@@ -76,7 +80,7 @@ export function StepDuration({ data, onChange, errors }) {
       </div>
 
       {errors.durationDays && (
-        <p className="text-xs text-rose-600 dark:text-rose-400">{errors.durationDays}</p>
+        <p id="wizard-duration-error" role="alert" className="text-xs text-rose-600 dark:text-rose-400">{errors.durationDays}</p>
       )}
 
       {/* Consecutive Dates Preview */}

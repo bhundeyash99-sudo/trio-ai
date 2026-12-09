@@ -256,3 +256,87 @@ test('Final verification refuses VERIFIED when Critical AI issue remains even if
 
   assert.equal(verificationClean.verificationStatus, VERIFICATION_STATUS.VERIFIED);
 });
+
+test('Budget engine normalizes aliases and flags missing meal coverage or tight reserves', () => {
+  const input = makeBaseInput({
+    eventType: 'Conference',
+    guestCount: 100,
+    totalBudget: 100000,
+    currency: 'INR'
+  });
+
+  const normalized = analyzeBudget(input, [
+    { category: 'Catering', allocatedAmount: 5000, rationale: 'Tea/Coffee only' },
+    { category: 'Decor', allocatedAmount: 45000, rationale: 'Stage branding' },
+    { category: 'Contingency', allocatedAmount: 2000, rationale: 'Small buffer' },
+    { category: 'Venue Rental', allocatedAmount: 40000, rationale: 'Main hall' }
+  ]);
+
+  assert.equal(normalized.totalAllocated, 92000);
+  assert.equal(normalized.remainingBalance, 8000);
+  assert.equal(normalized.isOverspent, false);
+
+  const foodCat = normalized.categories.find((c) => c.category === 'Food and beverages');
+  const reserveCat = normalized.categories.find((c) => c.category === 'Emergency reserve');
+  assert.equal(foodCat.allocatedAmount, 5000);
+  assert.equal(reserveCat.allocatedAmount, 2000);
+
+  // < 5% reserve (2000 < 5000) and < 150 INR food per guest (5000 / 100 = 50) trigger warnings
+  assert.ok(normalized.validation.warnings.some((w) => w.includes('Emergency reserve')));
+  assert.ok(normalized.validation.warnings.some((w) => w.includes('Food and beverages allocation')));
+});
+
+test('Scheduling engine handles fixed activities outside hard window, dependency cycles, and parallel resource checks', () => {
+  const infeasibleInput = makeBaseInput({
+    earliestPermittedStart: '09:00',
+    latestPermittedFinish: '17:00',
+    fixedActivities: [
+      { id: 'fix-late', name: 'After-Hours Gala', dayNumber: 1, startTime: '17:30', durationMinutes: 60 }
+    ]
+  });
+
+  const optOut = buildScheduleOptions(infeasibleInput, { activities: [] });
+  assert.equal(optOut.optionA.feasibilityStatus, FEASIBILITY.INFEASIBLE);
+  const fixedCheck = validateScheduleDeterministically(infeasibleInput, optOut.optionA.dayWiseSchedule);
+  assert.equal(fixedCheck.passed, false);
+  assert.ok(fixedCheck.errors.some((e) => e.includes('violates hard restriction')));
+
+  // Dependency cycle does not hang or drop activities
+  const cycleInput = makeBaseInput({ setupTimeMinutes: 15, cleanupTimeMinutes: 15, minTransitionMinutes: 5 });
+  const cycleRes = buildScheduleOptions(cycleInput, {
+    activities: [
+      { id: 'A', name: 'Session A', estimatedDurationMinutes: 45, dependencies: ['B'], priority: 'High' },
+      { id: 'B', name: 'Session B', estimatedDurationMinutes: 45, dependencies: ['A'], priority: 'Medium' }
+    ]
+  });
+  assert.equal(cycleRes.optionA.feasibilityStatus !== undefined, true);
+  const scheduledActivities = cycleRes.optionA.dayWiseSchedule[0].items.filter((i) => i.type === 'activity');
+  assert.equal(scheduledActivities.length, 2);
+
+  // Parallel sessions: shared resource is flagged vs distinct resources are permitted
+  const parallelInput = makeBaseInput({ allowParallelSessions: true });
+  const sharedResConflict = validateScheduleDeterministically(parallelInput, [
+    {
+      dayNumber: 1,
+      date: '2026-12-09',
+      items: [
+        { id: 'p1', name: 'Track 1', type: 'activity', startTime: '10:00', endTime: '11:00', durationMinutes: 60, requiredResources: ['Main Hall'] },
+        { id: 'p2', name: 'Track 2', type: 'activity', startTime: '10:00', endTime: '11:00', durationMinutes: 60, requiredResources: ['Main Hall'] }
+      ]
+    }
+  ]);
+  assert.equal(sharedResConflict.passed, false);
+  assert.ok(sharedResConflict.errors.some((e) => e.includes('resource conflict')));
+
+  const distinctResOk = validateScheduleDeterministically(parallelInput, [
+    {
+      dayNumber: 1,
+      date: '2026-12-09',
+      items: [
+        { id: 'p1', name: 'Track 1', type: 'activity', startTime: '10:00', endTime: '11:00', durationMinutes: 60, requiredResources: ['Hall A'] },
+        { id: 'p2', name: 'Track 2', type: 'activity', startTime: '10:00', endTime: '11:00', durationMinutes: 60, requiredResources: ['Hall B'] }
+      ]
+    }
+  ]);
+  assert.equal(distinctResOk.errors.some((e) => e.includes('resource conflict')), false);
+});

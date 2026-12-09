@@ -95,6 +95,13 @@ export function AppShell({ children }) {
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-[#080c14] dark:text-slate-100">
+      <a
+        href="#main-content"
+        className="no-print sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-violet-600 focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((c) => !c)}
@@ -111,8 +118,9 @@ export function AppShell({ children }) {
               onClick={() => setMobileOpen(true)}
               className="rounded-lg border border-slate-200 bg-slate-100 p-2 text-slate-700 hover:bg-slate-200 dark:border-slate-800 dark:bg-[#101727] dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
               aria-label="Open menu"
+              aria-expanded={mobileOpen}
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
             <div className="hidden sm:block">
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -155,7 +163,11 @@ export function AppShell({ children }) {
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 focus:outline-none sm:px-6 lg:px-8"
+        >
           {children}
         </main>
       </div>

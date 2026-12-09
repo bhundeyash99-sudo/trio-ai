@@ -133,7 +133,7 @@ export function classifyGeminiError(err, apiKey = '', modelName = env.geminiMode
   };
 }
 
-async function getClientForUser(userId = 'default', manager = keyManager) {
+async function getClientForUser(userId = 'default', manager = keyManager, clientFactory = null) {
   const { apiKey } = await manager.getActiveApiKey(userId);
   if (!apiKey) {
     throw new GeminiError(
@@ -141,6 +141,9 @@ async function getClientForUser(userId = 'default', manager = keyManager) {
       'MISSING_GEMINI_API_KEY',
       503
     );
+  }
+  if (clientFactory) {
+    return { client: clientFactory(apiKey), apiKey };
   }
   const keyHash = hashKey(apiKey);
   if (!cachedClient || cachedKeyHash !== keyHash) {
@@ -242,9 +245,11 @@ export async function generateStructuredAgentResponse({
   model = env.geminiModel,
   fallbackModels = [],
   userId = 'default',
-  manager = keyManager
+  manager = keyManager,
+  clientFactory = null,
+  timeoutMsOverride = null
 }) {
-  const { client, apiKey } = await getClientForUser(userId, manager);
+  const { client, apiKey } = await getClientForUser(userId, manager, clientFactory);
   const rawCandidates = [...new Set([model, ...fallbackModels].filter(Boolean))];
   const nonCooling = rawCandidates.filter((id) => !isModelCoolingDown(id));
   const candidateModels = nonCooling.length > 0 ? nonCooling : rawCandidates;
@@ -256,7 +261,9 @@ export async function generateStructuredAgentResponse({
 
     for (let attempt = 1; attempt <= schemaMaxAttempts; attempt++) {
       const controller = new AbortController();
-      const timeoutMs = mIdx === 0 ? Math.min(env.geminiTimeoutMs, 35000) : Math.max(env.geminiTimeoutMs, 45000);
+      const timeoutMs =
+        timeoutMsOverride ||
+        (mIdx === 0 ? Math.min(env.geminiTimeoutMs, 35000) : Math.max(env.geminiTimeoutMs, 45000));
       const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
       try {

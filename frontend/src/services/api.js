@@ -1,5 +1,9 @@
 function resolveApiBase() {
-  const raw = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+  const viteApiUrl =
+    typeof import.meta !== 'undefined' && import.meta.env
+      ? import.meta.env.VITE_API_URL
+      : '';
+  const raw = (viteApiUrl || '').trim().replace(/\/+$/, '');
   if (!raw) return '/api';
   if (raw === '/api' || raw.endsWith('/api')) return raw;
   return `${raw}/api`;

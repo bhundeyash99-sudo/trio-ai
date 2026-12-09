@@ -91,10 +91,11 @@ export function StepRequirements({ data, onChange }) {
       {/* Arrival & Operational Buffers */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div>
-          <label className={WIZARD_LABEL_CLASS}>
+          <label htmlFor="wizard-guest-arrival" className={WIZARD_LABEL_CLASS}>
             Guest Arrival Time <span className="text-slate-500">(Optional)</span>
           </label>
           <input
+            id="wizard-guest-arrival"
             type="time"
             value={data.guestArrivalTime || ''}
             onChange={(e) => onChange({ guestArrivalTime: e.target.value })}
@@ -102,10 +103,11 @@ export function StepRequirements({ data, onChange }) {
           />
         </div>
         <div>
-          <label className={WIZARD_LABEL_CLASS}>
+          <label htmlFor="wizard-actual-start" className={WIZARD_LABEL_CLASS}>
             Actual Event Start Time <span className="text-slate-500">(Optional)</span>
           </label>
           <input
+            id="wizard-actual-start"
             type="time"
             value={data.actualEventStartTime || ''}
             onChange={(e) => onChange({ actualEventStartTime: e.target.value })}
@@ -113,8 +115,9 @@ export function StepRequirements({ data, onChange }) {
           />
         </div>
         <div>
-          <label className={WIZARD_LABEL_CLASS}>Min Transition Buffer (mins)</label>
+          <label htmlFor="wizard-min-transition" className={WIZARD_LABEL_CLASS}>Min Transition Buffer (mins)</label>
           <input
+            id="wizard-min-transition"
             type="number"
             min={0}
             max={120}
@@ -125,8 +128,9 @@ export function StepRequirements({ data, onChange }) {
           />
         </div>
         <div>
-          <label className={WIZARD_LABEL_CLASS}>Setup Time Before Event (mins)</label>
+          <label htmlFor="wizard-setup-minutes" className={WIZARD_LABEL_CLASS}>Setup Time Before Event (mins)</label>
           <input
+            id="wizard-setup-minutes"
             type="number"
             min={0}
             max={360}
@@ -137,8 +141,9 @@ export function StepRequirements({ data, onChange }) {
           />
         </div>
         <div>
-          <label className={WIZARD_LABEL_CLASS}>Cleanup Time After Event (mins)</label>
+          <label htmlFor="wizard-cleanup-minutes" className={WIZARD_LABEL_CLASS}>Cleanup Time After Event (mins)</label>
           <input
+            id="wizard-cleanup-minutes"
             type="number"
             min={0}
             max={360}
@@ -155,8 +160,12 @@ export function StepRequirements({ data, onChange }) {
         <h3 className="text-sm font-medium text-slate-900 dark:text-slate-200">Required Breaks (minutes)</h3>
         <div className="mt-3 grid gap-3.5 sm:grid-cols-3">
           <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-[#101727]">
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-slate-200 cursor-pointer">
+            <label
+              htmlFor="wizard-lunch-break"
+              className="flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-slate-200 cursor-pointer"
+            >
               <input
+                id="wizard-lunch-break"
                 type="checkbox"
                 checked={data.requireLunchBreak}
                 onChange={(e) => onChange({ requireLunchBreak: e.target.checked })}
@@ -166,6 +175,7 @@ export function StepRequirements({ data, onChange }) {
             </label>
             <input
               type="number"
+              aria-label="Lunch break duration in minutes"
               min={15}
               max={180}
               disabled={!data.requireLunchBreak}
@@ -177,8 +187,12 @@ export function StepRequirements({ data, onChange }) {
           </div>
 
           <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-[#101727]">
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-slate-200 cursor-pointer">
+            <label
+              htmlFor="wizard-dinner-break"
+              className="flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-slate-200 cursor-pointer"
+            >
               <input
+                id="wizard-dinner-break"
                 type="checkbox"
                 checked={data.requireDinnerBreak}
                 onChange={(e) => onChange({ requireDinnerBreak: e.target.checked })}
@@ -188,6 +202,7 @@ export function StepRequirements({ data, onChange }) {
             </label>
             <input
               type="number"
+              aria-label="Dinner break duration in minutes"
               min={15}
               max={180}
               disabled={!data.requireDinnerBreak}
@@ -199,8 +214,12 @@ export function StepRequirements({ data, onChange }) {
           </div>
 
           <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-[#101727]">
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-slate-200 cursor-pointer">
+            <label
+              htmlFor="wizard-refreshment-breaks"
+              className="flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-slate-200 cursor-pointer"
+            >
               <input
+                id="wizard-refreshment-breaks"
                 type="checkbox"
                 checked={data.requireRefreshmentBreaks}
                 onChange={(e) => onChange({ requireRefreshmentBreaks: e.target.checked })}
@@ -210,6 +229,7 @@ export function StepRequirements({ data, onChange }) {
             </label>
             <input
               type="number"
+              aria-label="Refreshment break duration in minutes"
               min={10}
               max={60}
               disabled={!data.requireRefreshmentBreaks}
@@ -462,11 +482,12 @@ export function StepRequirements({ data, onChange }) {
         </div>
 
         <div>
-          <label className={WIZARD_LABEL_CLASS}>
+          <label htmlFor="wizard-new-resource" className={WIZARD_LABEL_CLASS}>
             Available Venue Rooms / Key Resources
           </label>
           <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
             <input
+              id="wizard-new-resource"
               type="text"
               value={newResource}
               onChange={(e) => setNewResource(e.target.value)}
@@ -491,6 +512,7 @@ export function StepRequirements({ data, onChange }) {
                   {r}
                   <button
                     type="button"
+                    aria-label={`Remove resource ${r}`}
                     onClick={() =>
                       onChange({
                         availableResources: data.availableResources.filter((_, idx) => idx !== i)
@@ -510,10 +532,11 @@ export function StepRequirements({ data, onChange }) {
       {/* Venue Restrictions & Free-Text Instructions */}
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className={WIZARD_LABEL_CLASS}>
+          <label htmlFor="wizard-venue-restrictions" className={WIZARD_LABEL_CLASS}>
             Venue Restrictions & Location Notes <span className="text-slate-500">(Optional)</span>
           </label>
           <textarea
+            id="wizard-venue-restrictions"
             rows={4}
             value={data.venueRestrictions}
             onChange={(e) => onChange({ venueRestrictions: e.target.value })}
@@ -522,10 +545,11 @@ export function StepRequirements({ data, onChange }) {
           />
         </div>
         <div>
-          <label className={WIZARD_LABEL_CLASS}>
+          <label htmlFor="wizard-special-requirements" className={WIZARD_LABEL_CLASS}>
             Event Description & Special Requirements <span className="text-slate-500">(Optional)</span>
           </label>
           <textarea
+            id="wizard-special-requirements"
             rows={4}
             value={data.specialRequirements}
             onChange={(e) => onChange({ specialRequirements: e.target.value })}

@@ -1,4 +1,4 @@
-const DEFAULT_CHART_PALETTE = [
+export const DEFAULT_CHART_PALETTE = [
   '#7c3aed',
   '#3b82f6',
   '#06b6d4',

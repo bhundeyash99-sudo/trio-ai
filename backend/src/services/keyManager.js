@@ -57,6 +57,12 @@ export class KeyManager {
       return this.cachedEncryptionKey;
     }
 
+    if (this.useDatabase) {
+      console.warn(
+        '[KeyManager] KEY_ENCRYPTION_SECRET is not set (or <16 chars). Using local fallback .master.key — set KEY_ENCRYPTION_SECRET in production so stored keys remain decryptable across container restarts.'
+      );
+    }
+
     // Local development fallback: generate and persist an isolated random 256-bit key
     // outside source control rather than hardcoding a secret in code.
     try {

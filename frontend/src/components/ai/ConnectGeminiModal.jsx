@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   ExternalLink,
@@ -30,6 +30,15 @@ export function ConnectGeminiModal() {
   const [testing, setTesting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
+
+  useEffect(() => {
+    if (!setupModalOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') skipToDemoMode();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [setupModalOpen, skipToDemoMode]);
 
   if (!setupModalOpen) return null;
 
@@ -78,16 +87,24 @@ export function ConnectGeminiModal() {
   };
 
   return (
-    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs dark:bg-black/75">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="connect-gemini-title"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs dark:bg-black/75"
+    >
       <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-[#101727]">
         {/* Header */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 text-violet-600 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-400">
-              <Sparkles className="h-5 w-5" />
+              <Sparkles className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+              <h2
+                id="connect-gemini-title"
+                className="text-lg font-semibold text-slate-900 dark:text-slate-100"
+              >
                 Connect Your Gemini API
               </h2>
               <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
@@ -132,12 +149,19 @@ export function ConnectGeminiModal() {
         {/* Form */}
         <form onSubmit={handleSaveAndConnect} className="mt-5 space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label
+              htmlFor="modal-gemini-api-key"
+              className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300"
+            >
               Gemini API Key
             </label>
             <div className="relative">
-              <KeyRound className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400 dark:text-slate-500" />
+              <KeyRound
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400 dark:text-slate-500"
+              />
               <input
+                id="modal-gemini-api-key"
                 type={showKey ? 'text' : 'password'}
                 value={apiKeyInput}
                 onChange={(e) => {
@@ -154,6 +178,7 @@ export function ConnectGeminiModal() {
                 onClick={() => setShowKey((s) => !s)}
                 className="absolute right-2.5 top-2 rounded p-1 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                 aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                aria-pressed={showKey}
               >
                 {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -161,10 +186,14 @@ export function ConnectGeminiModal() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label
+              htmlFor="modal-gemini-model"
+              className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300"
+            >
               Default Connection Model
             </label>
             <select
+              id="modal-gemini-model"
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}
               className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25 focus:outline-none dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-100"
@@ -179,6 +208,8 @@ export function ConnectGeminiModal() {
 
           {feedback && (
             <div
+              role={feedback.type === 'success' ? 'status' : 'alert'}
+              aria-live="polite"
               className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs ${
                 feedback.type === 'success'
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'

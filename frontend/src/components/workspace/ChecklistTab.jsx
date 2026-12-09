@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { CheckSquare, Edit2, Plus, Square, Trash2, Check, X } from 'lucide-react';
 import { StatusBadge } from '../common/StatusBadge.jsx';
+import { TASK_CATEGORIES, TASK_PRIORITIES } from '../../utils/constants.js';
 
-const CATEGORIES = ['All', 'Before the event', 'During the event', 'After the event'];
+const CATEGORIES = ['All', ...TASK_CATEGORIES];
 
 export function ChecklistTab({ checklist = [], onChecklistAction }) {
   const [filter, setFilter] = useState('All');
@@ -78,32 +79,39 @@ export function ChecklistTab({ checklist = [], onChecklistAction }) {
       >
         <input
           type="text"
+          aria-label="New task name"
           value={newTask.taskName}
           onChange={(e) => setNewTask((t) => ({ ...t, taskName: e.target.value }))}
           placeholder="Add a preparation or execution task..."
           className="h-9 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs text-slate-900 placeholder-slate-400 focus:border-violet-500 focus:outline-none dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-100 dark:placeholder-slate-500 sm:col-span-2"
         />
         <select
+          aria-label="Task timing category"
           value={newTask.category}
           onChange={(e) => setNewTask((t) => ({ ...t, category: e.target.value }))}
           className="h-9 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-100"
         >
-          <option value="Before the event">Before the event</option>
-          <option value="During the event">During the event</option>
-          <option value="After the event">After the event</option>
+          {TASK_CATEGORIES.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
         </select>
         <select
+          aria-label="Task priority"
           value={newTask.priority}
           onChange={(e) => setNewTask((t) => ({ ...t, priority: e.target.value }))}
           className="h-9 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-100"
         >
-          <option value="Critical">Critical</option>
-          <option value="High">High</option>
-          <option value="Medium">Medium</option>
-          <option value="Low">Low</option>
+          {TASK_PRIORITIES.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
         </select>
         <input
           type="text"
+          aria-label="Task assigned responsibility"
           value={newTask.assignedResponsibility}
           onChange={(e) =>
             setNewTask((t) => ({ ...t, assignedResponsibility: e.target.value }))
@@ -115,16 +123,17 @@ export function ChecklistTab({ checklist = [], onChecklistAction }) {
           type="submit"
           className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-3 text-xs font-semibold text-white hover:bg-violet-500"
         >
-          <Plus className="h-3.5 w-3.5" /> Add Task
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Task
         </button>
       </form>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter tasks by stage">
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
             type="button"
+            aria-pressed={filter === cat}
             onClick={() => setFilter(cat)}
             className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
               filter === cat
@@ -151,7 +160,8 @@ export function ChecklistTab({ checklist = [], onChecklistAction }) {
                   type="button"
                   onClick={() => onChecklistAction({ action: 'toggle', taskId: task.id })}
                   className="mt-0.5 text-violet-600 hover:text-violet-500 dark:text-violet-400 dark:hover:text-violet-300"
-                  aria-label="Toggle completion"
+                  aria-pressed={Boolean(task.completed)}
+                  aria-label={`Mark ${task.taskName} as ${task.completed ? 'incomplete' : 'complete'}`}
                 >
                   {task.completed ? (
                     <CheckSquare className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -164,6 +174,7 @@ export function ChecklistTab({ checklist = [], onChecklistAction }) {
                   <div className="grid flex-1 gap-2 sm:grid-cols-3">
                     <input
                       type="text"
+                      aria-label="Edit task name"
                       value={editForm.taskName}
                       onChange={(e) =>
                         setEditForm((f) => ({ ...f, taskName: e.target.value }))
@@ -171,19 +182,22 @@ export function ChecklistTab({ checklist = [], onChecklistAction }) {
                       className="h-8 rounded border border-slate-300 bg-slate-50 px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-100"
                     />
                     <select
+                      aria-label="Edit task priority"
                       value={editForm.priority}
                       onChange={(e) =>
                         setEditForm((f) => ({ ...f, priority: e.target.value }))
                       }
                       className="h-8 rounded border border-slate-300 bg-slate-50 px-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-100"
                     >
-                      <option value="Critical">Critical</option>
-                      <option value="High">High</option>
-                      <option value="Medium">Medium</option>
-                      <option value="Low">Low</option>
+                      {TASK_PRIORITIES.map((p) => (
+                        <option key={p} value={p}>
+                          {p}
+                        </option>
+                      ))}
                     </select>
                     <input
                       type="text"
+                      aria-label="Edit assigned responsibility"
                       value={editForm.assignedResponsibility}
                       onChange={(e) =>
                         setEditForm((f) => ({
@@ -225,16 +239,18 @@ export function ChecklistTab({ checklist = [], onChecklistAction }) {
                     <button
                       type="button"
                       onClick={() => saveEdit(task.id)}
+                      aria-label={`Save changes to ${task.taskName}`}
                       className="rounded p-1.5 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/15"
                     >
-                      <Check className="h-3.5 w-3.5" />
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
+                      aria-label={`Cancel editing ${task.taskName}`}
                       className="rounded p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </>
                 ) : (
@@ -242,18 +258,20 @@ export function ChecklistTab({ checklist = [], onChecklistAction }) {
                     <button
                       type="button"
                       onClick={() => startEdit(task)}
+                      aria-label={`Edit ${task.taskName}`}
                       className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                       title="Edit task"
                     >
-                      <Edit2 className="h-3.5 w-3.5" />
+                      <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => onChecklistAction({ action: 'delete', taskId: task.id })}
+                      aria-label={`Delete ${task.taskName}`}
                       className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
                       title="Delete task"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </>
                 )}

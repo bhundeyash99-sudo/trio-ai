@@ -7,6 +7,7 @@ import {
 } from '../engines/schedulingEngine.js';
 import { analyzeBudget } from '../engines/budgetEngine.js';
 import { runFinalVerification } from '../engines/validationEngine.js';
+import { resolveSelectedSchedule } from './scheduleResolution.js';
 import { generateStructuredAgentResponse } from '../services/geminiService.js';
 import { keyManager as defaultKeyManager } from '../services/keyManager.js';
 import { VALID_GEMINI_MODEL_IDS } from '../config/env.js';
@@ -366,15 +367,12 @@ export async function executeTrioOrchestration({
     }
 
     // STAGE 4: FINAL DETERMINISTIC VERIFICATION
-    const activeSchedule =
-      state.selectedScheduleOption === 'OPTION_B'
-        ? state.scheduleOptions.optionB.dayWiseSchedule
-        : state.workhorseOutput.dayWiseSchedule;
-
-    const activeDurationDays =
-      state.selectedScheduleOption === 'OPTION_B'
-        ? state.scheduleOptions.optionB.durationDays
-        : normalizedInput.durationDays;
+    const { activeSchedule, activeDurationDays } = resolveSelectedSchedule({
+      input: normalizedInput,
+      workhorseOutput: state.workhorseOutput,
+      scheduleOptions: state.scheduleOptions,
+      selectedScheduleOption: state.selectedScheduleOption
+    });
 
     state.verification = runFinalVerification({
       normalizedInput,

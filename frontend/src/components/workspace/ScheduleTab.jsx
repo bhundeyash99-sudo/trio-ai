@@ -13,6 +13,11 @@ import {
   formatDurationHuman,
   formatTime12h
 } from '../../utils/formatters.js';
+import {
+  isTransitionItem,
+  resolveEventSchedule,
+  sanitizeScheduleNotes
+} from '../../utils/scheduleHelpers.js';
 
 const ITEM_TYPE_STYLES = {
   activity:
@@ -24,13 +29,6 @@ const ITEM_TYPE_STYLES = {
   cleanup:
     'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
 };
-
-function sanitizeNotes(notes) {
-  if (!notes) return '';
-  return String(notes)
-    .replace(/mandatory\s+\d+\s*-?\s*minute\s+transition\s+buffer\.?/gi, '')
-    .trim();
-}
 
 export function ScheduleTab({
   event,
@@ -51,8 +49,7 @@ export function ScheduleTab({
   const { scheduleOptions, workhorseOutput, mastermindOutput, verification } = event;
   const optionA = scheduleOptions?.optionA;
 
-  const activeDayWiseSchedule =
-    workhorseOutput?.dayWiseSchedule || optionA?.dayWiseSchedule || [];
+  const activeDayWiseSchedule = resolveEventSchedule(event);
 
   const scheduleValidation = verification?.scheduleValidation;
   const activeFeasibility =
@@ -106,10 +103,11 @@ export function ScheduleTab({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              aria-expanded={showModifyModal}
               onClick={() => setShowModifyModal((v) => !v)}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-medium text-slate-800 hover:border-violet-400 dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-200 dark:hover:border-violet-500/50"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
               Modify Restrictions
             </button>
             <button
@@ -166,8 +164,9 @@ export function ScheduleTab({
             className="mt-4 grid gap-3 rounded-lg border border-violet-200 bg-slate-50 p-4 dark:border-violet-500/30 dark:bg-[#0b111d] sm:grid-cols-4"
           >
             <div>
-              <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400">Earliest Start</label>
+              <label htmlFor="schedule-earliest-start" className="block text-[11px] font-medium text-slate-600 dark:text-slate-400">Earliest Start</label>
               <input
+                id="schedule-earliest-start"
                 type="time"
                 value={earliestStart}
                 onChange={(e) => setEarliestStart(e.target.value)}
@@ -175,8 +174,9 @@ export function ScheduleTab({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400">Latest Finish</label>
+              <label htmlFor="schedule-latest-finish" className="block text-[11px] font-medium text-slate-600 dark:text-slate-400">Latest Finish</label>
               <input
+                id="schedule-latest-finish"
                 type="time"
                 value={latestFinish}
                 onChange={(e) => setLatestFinish(e.target.value)}
@@ -184,8 +184,9 @@ export function ScheduleTab({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400">Duration (Days)</label>
+              <label htmlFor="schedule-duration-days" className="block text-[11px] font-medium text-slate-600 dark:text-slate-400">Duration (Days)</label>
               <input
+                id="schedule-duration-days"
                 type="number"
                 min={1}
                 max={14}
@@ -205,6 +206,7 @@ export function ScheduleTab({
             <div className="sm:col-span-4">
               <input
                 type="text"
+                aria-label="Revision notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Optional revision notes..."
@@ -219,10 +221,7 @@ export function ScheduleTab({
       <div className="space-y-6">
         {activeDayWiseSchedule.map((day) => {
           const items = day.items || [];
-          const isTransition = (it) =>
-            it.type === 'transition' ||
-            /^transition(\s+buffer)?$/i.test(String(it.name || '').trim());
-          const activeCount = items.filter((i) => !isTransition(i)).length;
+          const activeCount = items.filter((i) => !isTransitionItem(i)).length;
 
           return (
             <div
@@ -240,7 +239,7 @@ export function ScheduleTab({
                 {items.map((item, idx) => {
                   const rowKey = item.id || `${day.dayNumber}-${idx}`;
 
-                  if (isTransition(item)) {
+                  if (isTransitionItem(item)) {
                     return (
                       <div
                         key={rowKey}
@@ -253,7 +252,7 @@ export function ScheduleTab({
                     );
                   }
 
-                  const cleanNote = sanitizeNotes(item.notes);
+                  const cleanNote = sanitizeScheduleNotes(item.notes);
                   const isExpanded = expandedTaskId === rowKey;
                   const meta =
                     (item.activityId && mastermindById.get(item.activityId)) ||
@@ -302,6 +301,7 @@ export function ScheduleTab({
                         <li>
                           <button
                             type="button"
+                            aria-expanded={isExpanded}
                             onClick={() => setExpandedTaskId(isExpanded ? null : rowKey)}
                             className="font-medium text-violet-600 hover:underline dark:text-violet-400"
                           >

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -24,6 +24,7 @@ import { ChecklistTab } from '../components/workspace/ChecklistTab.jsx';
 import { RiskReportTab } from '../components/workspace/RiskReportTab.jsx';
 import { PrintableEventReport } from '../components/workspace/PrintableEventReport.jsx';
 import { formatDateDisplay } from '../utils/formatters.js';
+import { useAgentPipelinePolling } from '../hooks/useAgentPipelinePolling.js';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutGrid },
@@ -76,74 +77,21 @@ export function EventWorkspacePage() {
     }
   }, [event?.input?.eventType, event?.input?.eventName, applyEventTheme]);
 
-  // Non-overlapping polling with exponential backoff while agents are running
-  useEffect(() => {
-    if (!event || event.pipelineStatus !== 'running') return undefined;
+  const handleAgentUpdate = useCallback((agentData) => {
+    setEvent((prev) => (prev ? { ...prev, ...agentData } : prev));
+  }, []);
 
-    const controller = new AbortController();
-    let timeoutId = null;
-    let failureCount = 0;
-    const BASE_POLL_MS = 2500;
-    const MAX_CONSECUTIVE_FAILURES = 5;
+  const handlePipelineCompleted = useCallback((completedEvent) => {
+    setEvent(completedEvent);
+  }, []);
 
-    const scheduleNext = (delayMs) => {
-      if (controller.signal.aborted) return;
-      timeoutId = setTimeout(pollOnce, delayMs);
-    };
-
-    const pollOnce = async () => {
-      if (controller.signal.aborted) return;
-      try {
-        const agentData = await api.getEventAgents(id, {
-          signal: controller.signal,
-          bypassCache: true
-        });
-        if (controller.signal.aborted) return;
-
-        failureCount = 0;
-        setError('');
-        setEvent((prev) => (prev ? { ...prev, ...agentData } : prev));
-
-        if (agentData.pipelineStatus !== 'running') {
-          const full = await api.getEvent(id, {
-            signal: controller.signal,
-            bypassCache: true
-          });
-          if (!controller.signal.aborted) {
-            setEvent(full.event);
-          }
-          return;
-        }
-
-        scheduleNext(BASE_POLL_MS);
-      } catch (err) {
-        if (err.name === 'AbortError' || controller.signal.aborted) return;
-
-        failureCount += 1;
-        if (failureCount >= MAX_CONSECUTIVE_FAILURES) {
-          setError(
-            `${err.message} (Live updates paused after repeated errors; refresh to retry.)`
-          );
-          return;
-        }
-
-        const backoffMs =
-          err.status === 429 && err.retryAfterSeconds
-            ? Math.min(30000, err.retryAfterSeconds * 1000)
-            : Math.min(30000, BASE_POLL_MS * 2 ** failureCount);
-
-        setError(`${err.message} Retrying in ${Math.round(backoffMs / 1000)}s...`);
-        scheduleNext(backoffMs);
-      }
-    };
-
-    scheduleNext(BASE_POLL_MS);
-
-    return () => {
-      controller.abort();
-      if (timeoutId) clearTimeout(timeoutId);
-    };
-  }, [id, event?.pipelineStatus]);
+  useAgentPipelinePolling({
+    eventId: id,
+    pipelineStatus: event?.pipelineStatus,
+    onAgentUpdate: handleAgentUpdate,
+    onCompleted: handlePipelineCompleted,
+    onError: setError
+  });
 
   const handleSelectSchedule = async (option) => {
     try {
@@ -357,14 +305,22 @@ export function EventWorkspacePage() {
         )}
 
         {/* Navigation Tabs */}
-        <div className="flex gap-1.5 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 dark:border-slate-800 dark:bg-[#0b111d]">
+        <div
+          role="tablist"
+          aria-label="Event workspace sections"
+          className="flex gap-1.5 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 dark:border-slate-800 dark:bg-[#0b111d]"
+        >
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                id={`workspace-tab-${tab.id}`}
+                role="tab"
                 type="button"
+                aria-selected={active}
+                aria-controls={`workspace-panel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
                   active
@@ -372,7 +328,10 @@ export function EventWorkspacePage() {
                     : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200'
                 }`}
               >
-                <Icon className={`h-3.5 w-3.5 ${active ? 'text-violet-600 dark:text-violet-300' : ''}`} />
+                <Icon
+                  aria-hidden="true"
+                  className={`h-3.5 w-3.5 ${active ? 'text-violet-600 dark:text-violet-300' : ''}`}
+                />
                 <span>{tab.label}</span>
                 {tab.id === 'risks' && event.unresolvedIssues?.length > 0 && (
                   <span className="rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-800">
@@ -385,32 +344,38 @@ export function EventWorkspacePage() {
         </div>
 
         {/* Active Tab Content */}
-        {activeTab === 'overview' && <OverviewTab event={event} />}
-        {activeTab === 'schedule' && (
-          <ScheduleTab
-            event={event}
-            onSelectSchedule={handleSelectSchedule}
-            onReviseRestrictions={handleRevise}
-            onOpenChecklist={() => setActiveTab('checklist')}
-            selectingSchedule={selectingSchedule}
-            planApproved={planApproved}
-            onApprovePlan={handleApprovePlan}
-          />
-        )}
-        {activeTab === 'budget' && (
-          <BudgetTab
-            event={event}
-            onReviseBudget={handleRevise}
-            revising={revising}
-          />
-        )}
-        {activeTab === 'checklist' && (
-          <ChecklistTab
-            checklist={event.checklist || []}
-            onChecklistAction={handleChecklistAction}
-          />
-        )}
-        {activeTab === 'risks' && <RiskReportTab event={event} />}
+        <div
+          id={`workspace-panel-${activeTab}`}
+          role="tabpanel"
+          aria-labelledby={`workspace-tab-${activeTab}`}
+        >
+          {activeTab === 'overview' && <OverviewTab event={event} />}
+          {activeTab === 'schedule' && (
+            <ScheduleTab
+              event={event}
+              onSelectSchedule={handleSelectSchedule}
+              onReviseRestrictions={handleRevise}
+              onOpenChecklist={() => setActiveTab('checklist')}
+              selectingSchedule={selectingSchedule}
+              planApproved={planApproved}
+              onApprovePlan={handleApprovePlan}
+            />
+          )}
+          {activeTab === 'budget' && (
+            <BudgetTab
+              event={event}
+              onReviseBudget={handleRevise}
+              revising={revising}
+            />
+          )}
+          {activeTab === 'checklist' && (
+            <ChecklistTab
+              checklist={event.checklist || []}
+              onChecklistAction={handleChecklistAction}
+            />
+          )}
+          {activeTab === 'risks' && <RiskReportTab event={event} />}
+        </div>
       </div>
 
       {/* Dedicated Full Multi-Section Print/PDF Document */}

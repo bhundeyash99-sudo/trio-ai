@@ -4,12 +4,16 @@ import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { eventInputSchema, normalizeEventInput } from '../schemas/eventInputSchema.js';
 import { AGENT_STATUS, executeTrioOrchestration } from '../agents/orchestrator.js';
+import { resolveSelectedSchedule } from '../agents/scheduleResolution.js';
 import { buildScheduleOptions } from '../engines/schedulingEngine.js';
 import { runFinalVerification } from '../engines/validationEngine.js';
 import { aiGenerationLimiter } from '../middleware/rateLimiter.js';
 import { generateStructuredAgentResponse } from '../services/geminiService.js';
 import { keyManager as defaultKeyManager } from '../services/keyManager.js';
 import { resolveAccountId } from './aiConfigRoutes.js';
+
+const EVENT_ID_PATTERN = /^[a-zA-Z0-9_-]{4,80}$/;
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 const checklistActionSchema = z.discriminatedUnion('action', [
   z.object({
@@ -53,8 +57,62 @@ const reviseSchema = z.object({
   updatedInput: z.record(z.any()).optional()
 });
 
+function createHttpError(message, statusCode, code, details) {
+  const err = new Error(message);
+  err.statusCode = statusCode;
+  err.code = code;
+  if (details) err.details = details;
+  return err;
+}
+
+function assertValidEventId(rawId) {
+  if (!EVENT_ID_PATTERN.test(String(rawId || ''))) {
+    throw createHttpError('Invalid event ID format.', 400, 'VALIDATION_ERROR');
+  }
+  return rawId;
+}
+
+function sanitizeUpdatedInput(baseInput, patch) {
+  const merged = { ...baseInput };
+  for (const [key, value] of Object.entries(patch || {})) {
+    if (!FORBIDDEN_KEYS.has(key) && Object.hasOwn(patch, key)) {
+      merged[key] = value;
+    }
+  }
+  return merged;
+}
+
 function computePayloadHash(obj) {
   return crypto.createHash('sha256').update(JSON.stringify(obj)).digest('hex');
+}
+
+function buildInitialEventRecord(eventId, normalizedInput, now) {
+  return {
+    id: eventId,
+    createdAt: now,
+    updatedAt: now,
+    input: normalizedInput,
+    pipelineStatus: 'running',
+    error: null,
+    agentStatuses: {
+      mastermind: AGENT_STATUS.WAITING,
+      workhorse: AGENT_STATUS.WAITING,
+      devilsAdvocate: AGENT_STATUS.WAITING
+    },
+    currentCycle: 0,
+    maxCycles: 3,
+    executionHistory: [],
+    mastermindOutput: null,
+    workhorseOutput: null,
+    devilsAdvocateOutput: null,
+    revisionCycles: [],
+    resolvedIssues: [],
+    unresolvedIssues: [],
+    scheduleOptions: null,
+    selectedScheduleOption: 'OPTION_A',
+    verification: null,
+    checklist: []
+  };
 }
 
 function summarizeEvent(ev) {
@@ -83,6 +141,21 @@ function summarizeEvent(ev) {
   };
 }
 
+async function ensureGeminiKeyAvailable(res, { requireLiveKey, llmGenerate, keyManager, userId }) {
+  if (!requireLiveKey || llmGenerate !== generateStructuredAgentResponse) {
+    return true;
+  }
+  const active = await keyManager.getActiveApiKey(userId);
+  if (active.apiKey) return true;
+
+  res.status(503).json({
+    error:
+      'No Gemini API key is configured. Connect your Gemini API key in Settings or the setup screen before running TRIO AI agents.',
+    code: 'MISSING_GEMINI_API_KEY'
+  });
+  return false;
+}
+
 export function createEventRouter({
   store,
   llmGenerate = generateStructuredAgentResponse,
@@ -91,6 +164,7 @@ export function createEventRouter({
 }) {
   const router = Router();
   const inFlightHashes = new Map();
+  const inFlightRevisions = new Set();
 
   // List all events
   router.get('/events', async (_req, res, next) => {
@@ -108,16 +182,13 @@ export function createEventRouter({
   router.post('/events/generate', aiGenerationLimiter, async (req, res, next) => {
     try {
       const userId = resolveAccountId(req);
-      if (requireLiveKey && llmGenerate === generateStructuredAgentResponse) {
-        const active = await keyManager.getActiveApiKey(userId);
-        if (!active.apiKey) {
-          return res.status(503).json({
-            error:
-              'No Gemini API key is configured. Connect your Gemini API key in Settings or the setup screen before generating an event plan.',
-            code: 'MISSING_GEMINI_API_KEY'
-          });
-        }
-      }
+      const hasKey = await ensureGeminiKeyAvailable(res, {
+        requireLiveKey,
+        llmGenerate,
+        keyManager,
+        userId
+      });
+      if (!hasKey) return;
 
       const rawPayload = req.body?.input || req.body;
       const syncMode = Boolean(req.body?.sync || req.query?.sync === 'true');
@@ -139,33 +210,7 @@ export function createEventRouter({
 
       const eventId = uuidv4();
       const now = new Date().toISOString();
-
-      const initialRecord = {
-        id: eventId,
-        createdAt: now,
-        updatedAt: now,
-        input: normalizedInput,
-        pipelineStatus: 'running',
-        error: null,
-        agentStatuses: {
-          mastermind: AGENT_STATUS.WAITING,
-          workhorse: AGENT_STATUS.WAITING,
-          devilsAdvocate: AGENT_STATUS.WAITING
-        },
-        currentCycle: 0,
-        maxCycles: 3,
-        executionHistory: [],
-        mastermindOutput: null,
-        workhorseOutput: null,
-        devilsAdvocateOutput: null,
-        revisionCycles: [],
-        resolvedIssues: [],
-        unresolvedIssues: [],
-        scheduleOptions: null,
-        selectedScheduleOption: 'OPTION_A',
-        verification: null,
-        checklist: []
-      };
+      const initialRecord = buildInitialEventRecord(eventId, normalizedInput, now);
 
       await store.saveEvent(initialRecord);
       inFlightHashes.set(idempotencyKey, eventId);
@@ -220,7 +265,8 @@ export function createEventRouter({
   // Get full event details
   router.get('/events/:id', async (req, res, next) => {
     try {
-      const event = await store.getEvent(req.params.id);
+      const eventId = assertValidEventId(req.params.id);
+      const event = await store.getEvent(eventId);
       if (!event) {
         return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
       }
@@ -233,11 +279,12 @@ export function createEventRouter({
   // Delete an event
   router.delete('/events/:id', async (req, res, next) => {
     try {
-      const deleted = await store.deleteEvent(req.params.id);
+      const eventId = assertValidEventId(req.params.id);
+      const deleted = await store.deleteEvent(eventId);
       if (!deleted) {
         return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
       }
-      res.json({ deleted: true, id: req.params.id });
+      res.json({ deleted: true, id: eventId });
     } catch (err) {
       next(err);
     }
@@ -246,7 +293,8 @@ export function createEventRouter({
   // Get live agent activity and execution history
   router.get('/events/:id/agents', async (req, res, next) => {
     try {
-      const event = await store.getEvent(req.params.id);
+      const eventId = assertValidEventId(req.params.id);
+      const event = await store.getEvent(eventId);
       if (!event) {
         return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
       }
@@ -270,25 +318,25 @@ export function createEventRouter({
     }
   });
 
-  // Revise plan (optionally updating restrictions or instructions)
+  // Revise plan (optionally updating restrictions, budget, or instructions)
   router.post('/events/:id/revise', aiGenerationLimiter, async (req, res, next) => {
+    let lockedEventId = null;
     try {
+      const eventId = assertValidEventId(req.params.id);
       const userId = resolveAccountId(req);
-      if (requireLiveKey && llmGenerate === generateStructuredAgentResponse) {
-        const active = await keyManager.getActiveApiKey(userId);
-        if (!active.apiKey) {
-          return res.status(503).json({
-            error: 'No Gemini API key is configured. Connect your Gemini API key first.',
-            code: 'MISSING_GEMINI_API_KEY'
-          });
-        }
-      }
+      const hasKey = await ensureGeminiKeyAvailable(res, {
+        requireLiveKey,
+        llmGenerate,
+        keyManager,
+        userId
+      });
+      if (!hasKey) return;
 
-      const event = await store.getEvent(req.params.id);
+      const event = await store.getEvent(eventId);
       if (!event) {
         return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
       }
-      if (event.pipelineStatus === 'running') {
+      if (event.pipelineStatus === 'running' || inFlightRevisions.has(eventId)) {
         return res.status(409).json({
           error: 'An agent pipeline is already running for this event.',
           code: 'PIPELINE_ALREADY_RUNNING'
@@ -300,13 +348,16 @@ export function createEventRouter({
       let forceMastermindRerun = false;
 
       if (updatedInput) {
-        const merged = { ...event.input, ...updatedInput };
+        const merged = sanitizeUpdatedInput(event.input, updatedInput);
         const parsed = eventInputSchema.parse(merged);
         nextInput = normalizeEventInput(parsed);
         forceMastermindRerun =
           merged.durationDays !== event.input.durationDays ||
           merged.eventType !== event.input.eventType;
       }
+
+      inFlightRevisions.add(eventId);
+      lockedEventId = eventId;
 
       await store.updateEvent(event.id, (prev) => ({
         ...prev,
@@ -339,6 +390,8 @@ export function createEventRouter({
             error: { message: err.message, code: err.code || 'REVISION_FAILED' }
           }));
           if (syncMode) throw err;
+        } finally {
+          inFlightRevisions.delete(eventId);
         }
       };
 
@@ -348,9 +401,11 @@ export function createEventRouter({
         return res.json({ event: updated });
       }
 
+      lockedEventId = null; // Async runner owns cleanup in finally
       void runRevision();
       return res.status(202).json({ eventId: event.id, status: 'running' });
     } catch (err) {
+      if (lockedEventId) inFlightRevisions.delete(lockedEventId);
       next(err);
     }
   });
@@ -358,7 +413,8 @@ export function createEventRouter({
   // Select Option A, Option B, or recompute alternative schedule and re-run deterministic verification
   router.post('/events/:id/schedule/select', async (req, res, next) => {
     try {
-      const event = await store.getEvent(req.params.id);
+      const eventId = assertValidEventId(req.params.id);
+      const event = await store.getEvent(eventId);
       if (!event) {
         return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
       }
@@ -376,20 +432,16 @@ export function createEventRouter({
 
       if (option === 'REQUEST_ALTERNATIVE') {
         nextScheduleOptions = buildScheduleOptions(event.input, event.mastermindOutput);
-        selectedOption = event.selectedScheduleOption || 'OPTION_A';
       } else {
         selectedOption = option;
       }
 
-      const activeSchedule =
-        selectedOption === 'OPTION_B'
-          ? nextScheduleOptions.optionB.dayWiseSchedule
-          : event.workhorseOutput.dayWiseSchedule;
-
-      const activeDurationDays =
-        selectedOption === 'OPTION_B'
-          ? nextScheduleOptions.optionB.durationDays
-          : event.input.durationDays;
+      const { activeSchedule, activeDurationDays } = resolveSelectedSchedule({
+        input: event.input,
+        workhorseOutput: event.workhorseOutput,
+        scheduleOptions: nextScheduleOptions,
+        selectedScheduleOption: selectedOption
+      });
 
       const verification = runFinalVerification({
         normalizedInput: event.input,
@@ -416,7 +468,8 @@ export function createEventRouter({
   // Manage smart checklist (add, toggle, update, delete)
   router.post('/events/:id/checklist', async (req, res, next) => {
     try {
-      const event = await store.getEvent(req.params.id);
+      const eventId = assertValidEventId(req.params.id);
+      const event = await store.getEvent(eventId);
       if (!event) {
         return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
       }
@@ -440,26 +493,20 @@ export function createEventRouter({
         } else if (payload.action === 'toggle') {
           const idx = list.findIndex((t) => t.id === payload.taskId);
           if (idx === -1) {
-            const err = new Error('Checklist item not found');
-            err.statusCode = 404;
-            throw err;
+            throw createHttpError('Checklist item not found', 404, 'CHECKLIST_ITEM_NOT_FOUND');
           }
           list[idx] = { ...list[idx], completed: !list[idx].completed };
         } else if (payload.action === 'update') {
           const idx = list.findIndex((t) => t.id === payload.taskId);
           if (idx === -1) {
-            const err = new Error('Checklist item not found');
-            err.statusCode = 404;
-            throw err;
+            throw createHttpError('Checklist item not found', 404, 'CHECKLIST_ITEM_NOT_FOUND');
           }
           const { action: _a, taskId: _id, ...fields } = payload;
           list[idx] = { ...list[idx], ...fields };
         } else if (payload.action === 'delete') {
           const filtered = list.filter((t) => t.id !== payload.taskId);
           if (filtered.length === list.length) {
-            const err = new Error('Checklist item not found');
-            err.statusCode = 404;
-            throw err;
+            throw createHttpError('Checklist item not found', 404, 'CHECKLIST_ITEM_NOT_FOUND');
           }
           return { ...prev, checklist: filtered };
         }

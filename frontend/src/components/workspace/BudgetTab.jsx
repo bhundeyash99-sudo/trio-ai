@@ -12,29 +12,15 @@ import {
 } from 'recharts';
 import { AlertCircle, CheckCircle2, Edit3, Info, RefreshCw } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatters.js';
+import { CURRENCIES } from '../../utils/constants.js';
+import { DEFAULT_CHART_PALETTE } from '../../utils/eventTheme.js';
 import { useEventTheme } from '../../context/EventThemeContext.jsx';
 import { useThemeMode } from '../../context/ThemeModeContext.jsx';
-
-const DEFAULT_CHART_COLORS = [
-  '#7c3aed',
-  '#3b82f6',
-  '#06b6d4',
-  '#10b981',
-  '#f59e0b',
-  '#ec4899',
-  '#6366f1',
-  '#14b8a6',
-  '#f97316',
-  '#8b5cf6',
-  '#64748b'
-];
-
-const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD'];
 
 export function BudgetTab({ event, onReviseBudget, revising }) {
   const { activeTheme } = useEventTheme();
   const { isDark } = useThemeMode();
-  const chartColors = activeTheme.chartPalette || DEFAULT_CHART_COLORS;
+  const chartColors = activeTheme.chartPalette || DEFAULT_CHART_PALETTE;
   const budget = event.verification?.budgetAnalysis;
 
   const [editingBudget, setEditingBudget] = useState(false);
@@ -215,11 +201,12 @@ export function BudgetTab({ event, onReviseBudget, revising }) {
           {hasBudgetWarning && !editingBudget && onReviseBudget && (
             <button
               type="button"
+              aria-expanded={editingBudget}
               disabled={revising || event.pipelineStatus === 'running'}
               onClick={() => setEditingBudget(true)}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-45 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25"
             >
-              <Edit3 className="h-3.5 w-3.5" />
+              <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Edit Budget</span>
             </button>
           )}
@@ -260,22 +247,32 @@ export function BudgetTab({ event, onReviseBudget, revising }) {
             </div>
             <div className="grid gap-3 sm:grid-cols-4">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                <label
+                  htmlFor="budget-edit-total"
+                  className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400"
+                >
                   New Total Budget
                 </label>
                 <input
+                  id="budget-edit-total"
                   type="number"
                   min={1}
+                  aria-invalid={Boolean(budgetError)}
+                  aria-describedby={budgetError ? 'budget-edit-error' : undefined}
                   value={draftBudget}
                   onChange={(e) => setDraftBudget(e.target.value)}
                   className="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-violet-500 focus:outline-none dark:border-slate-700 dark:bg-[#101727] dark:text-slate-100"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                <label
+                  htmlFor="budget-edit-currency"
+                  className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400"
+                >
                   Currency
                 </label>
                 <select
+                  id="budget-edit-currency"
                   value={draftCurrency}
                   onChange={(e) => setDraftCurrency(e.target.value)}
                   className="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-violet-500 focus:outline-none dark:border-slate-700 dark:bg-[#101727] dark:text-slate-100"
@@ -293,7 +290,7 @@ export function BudgetTab({ event, onReviseBudget, revising }) {
                   disabled={revising || event.pipelineStatus === 'running'}
                   className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-3 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 ${revising ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 ${revising ? 'animate-spin' : ''}`} aria-hidden="true" />
                   <span>{revising ? 'Running...' : 'Rerun'}</span>
                 </button>
                 <button
@@ -305,7 +302,11 @@ export function BudgetTab({ event, onReviseBudget, revising }) {
                 </button>
               </div>
             </div>
-            {budgetError && <p className="text-xs text-rose-600 dark:text-rose-400">{budgetError}</p>}
+            {budgetError && (
+              <p id="budget-edit-error" role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+                {budgetError}
+              </p>
+            )}
           </form>
         )}
 

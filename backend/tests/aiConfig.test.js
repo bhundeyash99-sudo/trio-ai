@@ -3,8 +3,15 @@ import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs/promises';
+import { z } from 'zod';
 import { KeyManager, AI_CONNECTION_STATUS, maskApiKey } from '../src/services/keyManager.js';
-import { classifyGeminiError, testGeminiApiKey } from '../src/services/geminiService.js';
+import {
+  classifyGeminiError,
+  generateStructuredAgentResponse,
+  testGeminiApiKey
+} from '../src/services/geminiService.js';
+import { errorHandler } from '../src/middleware/errorHandler.js';
+import { env } from '../src/config/env.js';
 import { createApp } from '../src/app.js';
 import { EventStore } from '../src/storage/eventStore.js';
 
@@ -225,4 +232,222 @@ test('classifyGeminiError redacts keys and classifies quota/network/invalid erro
   assert.equal(testRes.ok, false);
   assert.equal(testRes.status, AI_CONNECTION_STATUS.INVALID_KEY);
   assert.equal(testRes.message.includes(key), false);
+});
+
+async function makeTestKeyManager(rawKey = 'AIzaSyTestStructuredAgentKey1234567890') {
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'trio-gemini-unit-'));
+  const manager = new KeyManager({
+    keysFilePath: path.join(tmpDir, 'ai-keys.json'),
+    masterKeyPath: path.join(tmpDir, '.master.key'),
+    encryptionSecret: 'unit-test-encryption-secret-32-chars'
+  });
+  await manager.saveUserKey('default', rawKey);
+  return {
+    manager,
+    cleanup: () => fs.rm(tmpDir, { recursive: true, force: true })
+  };
+}
+
+test('generateStructuredAgentResponse retries malformed JSON and Zod schema errors before succeeding', async () => {
+  const { manager, cleanup } = await makeTestKeyManager();
+  const sampleSchema = z.object({ title: z.string(), count: z.number().int().positive() });
+
+  try {
+    // 1. Malformed JSON on attempt 1 -> valid JSON on attempt 2
+    let jsonCalls = 0;
+    const jsonRes = await generateStructuredAgentResponse({
+      agentName: 'MASTERMIND',
+      systemInstruction: 'Plan event',
+      userPrompt: 'Plan JSON',
+      zodSchema: sampleSchema,
+      model: 'gemini-3.8-flash',
+      manager,
+      clientFactory: () => ({
+        models: {
+          generateContent: async () => {
+            jsonCalls++;
+            if (jsonCalls === 1) return { text: '{broken-json' };
+            return { text: '```json\n{"title":"Retried Summit","count":2}\n```' };
+          }
+        }
+      })
+    });
+    assert.equal(jsonCalls, 2);
+    assert.equal(jsonRes.data.title, 'Retried Summit');
+    assert.equal(jsonRes.attempt, 2);
+
+    // 2. Schema failure on attempt 1 -> retry prompt includes validation error -> succeeds on attempt 2
+    let schemaCalls = 0;
+    let secondPrompt = '';
+    const schemaRes = await generateStructuredAgentResponse({
+      agentName: 'WORKHORSE',
+      systemInstruction: 'Build schedule',
+      userPrompt: 'Initial prompt',
+      zodSchema: sampleSchema,
+      model: 'gemini-3.8-flash',
+      manager,
+      clientFactory: () => ({
+        models: {
+          generateContent: async ({ contents }) => {
+            schemaCalls++;
+            if (schemaCalls === 1) return { text: JSON.stringify({ title: 'Bad Count', count: -5 }) };
+            secondPrompt = contents;
+            return { text: JSON.stringify({ title: 'Fixed Plan', count: 3 }) };
+          }
+        }
+      })
+    });
+    assert.equal(schemaCalls, 2);
+    assert.ok(secondPrompt.includes('failed schema validation'));
+    assert.equal(schemaRes.data.count, 3);
+  } finally {
+    await cleanup();
+  }
+});
+
+test('generateStructuredAgentResponse handles 503 fallback, immediate invalid-key abort, and timeout without key leaks', async () => {
+  const rawKey = 'AIzaSySecretKeyNeverLeakInErrors123456';
+  const { manager, cleanup } = await makeTestKeyManager(rawKey);
+  const sampleSchema = z.object({ ok: z.boolean() });
+
+  try {
+    // 1. Primary 503 -> falls back to secondary model
+    const attemptedModels = [];
+    const fallbackRes = await generateStructuredAgentResponse({
+      agentName: "DEVIL'S ADVOCATE",
+      systemInstruction: 'Audit plan',
+      userPrompt: 'Audit',
+      zodSchema: sampleSchema,
+      model: 'gemini-3.8-flash',
+      fallbackModels: ['gemini-3.5-flash-lite'],
+      manager,
+      clientFactory: () => ({
+        models: {
+          generateContent: async ({ model }) => {
+            attemptedModels.push(model);
+            if (model === 'gemini-3.8-flash') {
+              const e = new Error('503 Service Unavailable - high demand');
+              e.status = 503;
+              throw e;
+            }
+            return { text: JSON.stringify({ ok: true }) };
+          }
+        }
+      })
+    });
+    assert.deepEqual(attemptedModels, ['gemini-3.8-flash', 'gemini-3.5-flash-lite']);
+    assert.equal(fallbackRes.modelUsed, 'gemini-3.5-flash-lite');
+    assert.equal(fallbackRes.fallbackFrom, 'gemini-3.8-flash');
+
+    // 2. Invalid key aborts immediately without trying fallback models and redacts raw key
+    let invalidCalls = 0;
+    await assert.rejects(
+      () =>
+        generateStructuredAgentResponse({
+          agentName: 'WORKHORSE',
+          systemInstruction: 'Execute',
+          userPrompt: 'Run',
+          zodSchema: sampleSchema,
+          model: 'gemini-4-hydrogen',
+          fallbackModels: ['gemini-3.8-flash'],
+          manager,
+          clientFactory: () => ({
+            models: {
+              generateContent: async () => {
+                invalidCalls++;
+                const e = new Error(`API_KEY_INVALID for ${rawKey}`);
+                e.status = 400;
+                throw e;
+              }
+            }
+          })
+        }),
+      (err) => {
+        assert.equal(err.code, 'INVALID_API_KEY');
+        assert.equal(err.message.includes(rawKey), false);
+        return true;
+      }
+    );
+    assert.equal(invalidCalls, 1);
+
+    // 3. Request timeout aborts cleanly with GEMINI_TIMEOUT (504)
+    await assert.rejects(
+      () =>
+        generateStructuredAgentResponse({
+          agentName: 'MASTERMIND',
+          systemInstruction: 'Plan',
+          userPrompt: 'Run',
+          zodSchema: sampleSchema,
+          model: 'gemini-4-hydrogen',
+          timeoutMsOverride: 30,
+          manager,
+          clientFactory: () => ({
+            models: {
+              generateContent: async ({ config }) =>
+                new Promise((_, reject) => {
+                  config.abortSignal.addEventListener('abort', () => {
+                    const abortErr = new Error(`Aborted request for ${rawKey}`);
+                    abortErr.name = 'AbortError';
+                    reject(abortErr);
+                  });
+                })
+            }
+          })
+        }),
+      (err) => {
+        assert.equal(err.code, 'GEMINI_TIMEOUT');
+        assert.equal(err.statusCode, 504);
+        assert.equal(err.message.includes(rawKey), false);
+        return true;
+      }
+    );
+  } finally {
+    await cleanup();
+  }
+});
+
+test('errorHandler masks internal 500 details in production and redacts AIza secrets', () => {
+  const originalEnv = env.nodeEnv;
+  const origConsoleError = console.error;
+  console.error = () => {};
+
+  const makeMockRes = () => {
+    const out = { statusCode: 0, body: null };
+    return {
+      out,
+      status(code) {
+        out.statusCode = code;
+        return this;
+      },
+      json(payload) {
+        out.body = payload;
+        return this;
+      }
+    };
+  };
+
+  try {
+    env.nodeEnv = 'production';
+    const resProd = makeMockRes();
+    errorHandler(
+      new Error('SQL panic AIzaSyLeakSecret987654321'),
+      { method: 'GET', originalUrl: '/api/test' },
+      resProd.out ? resProd : resProd,
+      () => {}
+    );
+    assert.equal(resProd.out.statusCode, 500);
+    assert.equal(resProd.out.body.error, 'Internal server error');
+    assert.equal(JSON.stringify(resProd.out.body).includes('AIza'), false);
+
+    // Client-exposed error (status < 500) preserves message with secret redacted
+    const resClient = makeMockRes();
+    const badReq = new Error('Rejected key AIzaSyLeakSecret987654321');
+    badReq.statusCode = 400;
+    errorHandler(badReq, { method: 'POST', originalUrl: '/api/test' }, resClient, () => {});
+    assert.equal(resClient.out.statusCode, 400);
+    assert.equal(resClient.out.body.error, 'Rejected key [REDACTED]');
+  } finally {
+    env.nodeEnv = originalEnv;
+    console.error = origConsoleError;
+  }
 });

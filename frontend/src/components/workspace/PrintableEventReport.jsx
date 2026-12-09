@@ -5,27 +5,12 @@ import {
   formatDurationHuman,
   formatTime12h
 } from '../../utils/formatters.js';
-
-function sanitizeNotes(notes) {
-  if (!notes) return '';
-  return String(notes)
-    .replace(/mandatory\s+\d+\s*-?\s*minute\s+transition\s+buffer\.?/gi, '')
-    .trim();
-}
-
-function splitSummaryParagraphs(text) {
-  if (!text || typeof text !== 'string') return [];
-  const sentences = text
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (sentences.length <= 2) return [text.trim()];
-  const out = [];
-  for (let i = 0; i < sentences.length; i += 2) {
-    out.push(sentences.slice(i, i + 2).join(' '));
-  }
-  return out;
-}
+import {
+  isTransitionItem,
+  resolveEventSchedule,
+  sanitizeScheduleNotes,
+  splitSummaryParagraphs
+} from '../../utils/scheduleHelpers.js';
 
 /**
  * Dedicated multi-page print/PDF event-planning report containing ONLY:
@@ -42,13 +27,11 @@ export function PrintableEventReport({ event }) {
     input,
     mastermindOutput,
     workhorseOutput,
-    scheduleOptions,
     verification,
     checklist = []
   } = event;
 
-  const activeDayWiseSchedule =
-    workhorseOutput?.dayWiseSchedule || scheduleOptions?.optionA?.dayWiseSchedule || [];
+  const activeDayWiseSchedule = resolveEventSchedule(event);
   const budget = verification?.budgetAnalysis;
   const risks = workhorseOutput?.potentialExecutionRisks || [];
   const summaryParagraphs = splitSummaryParagraphs(workhorseOutput?.executionSummary);
@@ -59,9 +42,6 @@ export function PrintableEventReport({ event }) {
     month: 'long',
     day: 'numeric'
   });
-
-  const isTransition = (it) =>
-    it.type === 'transition' || /^transition(\s+buffer)?$/i.test(String(it.name || '').trim());
 
   return (
     <div className="print-only hidden bg-white text-slate-900">
@@ -207,7 +187,7 @@ export function PrintableEventReport({ event }) {
                   </thead>
                   <tbody>
                     {(day.items || []).map((item, idx) => {
-                      if (isTransition(item)) {
+                      if (isTransitionItem(item)) {
                         return (
                           <tr
                             key={item.id || idx}
@@ -219,7 +199,7 @@ export function PrintableEventReport({ event }) {
                           </tr>
                         );
                       }
-                      const cleanNote = sanitizeNotes(item.notes);
+                      const cleanNote = sanitizeScheduleNotes(item.notes);
                       return (
                         <tr
                           key={item.id || idx}

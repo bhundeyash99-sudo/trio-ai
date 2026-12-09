@@ -2,21 +2,9 @@ import React from 'react';
 import { getEventTheme } from '../../utils/eventTheme.js';
 import { useThemeMode } from '../../context/ThemeModeContext.jsx';
 import { WIZARD_INPUT_CLASS, WIZARD_LABEL_CLASS } from './formClasses.js';
+import { CURRENCIES, EVENT_TYPES } from '../../utils/constants.js';
 
-export const EVENT_TYPES = [
-  'College Fest',
-  'Birthday',
-  'Workshop',
-  'Conference',
-  'Seminar',
-  'Hackathon',
-  'Wedding',
-  'Corporate Event',
-  'Concert',
-  'Other'
-];
-
-export const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD'];
+export { CURRENCIES, EVENT_TYPES };
 
 export function StepBasicInfo({ data, onChange, errors }) {
   const { isDark } = useThemeMode();
@@ -81,26 +69,32 @@ export function StepBasicInfo({ data, onChange, errors }) {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className={WIZARD_LABEL_CLASS}>
+          <label htmlFor="wizard-event-name" className={WIZARD_LABEL_CLASS}>
             Event Name <span className="text-rose-600">*</span>
           </label>
           <input
+            id="wizard-event-name"
             type="text"
             value={data.eventName}
             onChange={(e) => onChange({ eventName: e.target.value })}
             placeholder="e.g. Annual Tech Summit"
+            aria-invalid={Boolean(errors.eventName)}
+            aria-describedby={errors.eventName ? 'wizard-event-name-error' : undefined}
             className={WIZARD_INPUT_CLASS}
           />
           {errors.eventName && (
-            <p className="mt-1.5 text-xs text-rose-700">{errors.eventName}</p>
+            <p id="wizard-event-name-error" role="alert" className="mt-1.5 text-xs text-rose-700 dark:text-rose-400">
+              {errors.eventName}
+            </p>
           )}
         </div>
 
         <div>
-          <label className={WIZARD_LABEL_CLASS}>
+          <label htmlFor="wizard-event-type" className={WIZARD_LABEL_CLASS}>
             Event Category <span className="text-rose-600">*</span>
           </label>
           <select
+            id="wizard-event-type"
             value={data.eventType}
             onChange={(e) => onChange({ eventType: e.target.value })}
             className={WIZARD_INPUT_CLASS}
@@ -114,58 +108,74 @@ export function StepBasicInfo({ data, onChange, errors }) {
         </div>
 
         <div>
-          <label className={WIZARD_LABEL_CLASS}>
+          <label htmlFor="wizard-start-date" className={WIZARD_LABEL_CLASS}>
             Start Date <span className="text-rose-600">*</span>
           </label>
           <input
+            id="wizard-start-date"
             type="date"
             value={data.startDate}
             onChange={(e) => onChange({ startDate: e.target.value })}
+            aria-invalid={Boolean(errors.startDate)}
+            aria-describedby={errors.startDate ? 'wizard-start-date-error' : undefined}
             className={WIZARD_INPUT_CLASS}
           />
           {errors.startDate && (
-            <p className="mt-1.5 text-xs text-rose-700">{errors.startDate}</p>
+            <p id="wizard-start-date-error" role="alert" className="mt-1.5 text-xs text-rose-700 dark:text-rose-400">
+              {errors.startDate}
+            </p>
           )}
         </div>
 
         <div>
-          <label className={WIZARD_LABEL_CLASS}>
+          <label htmlFor="wizard-guest-count" className={WIZARD_LABEL_CLASS}>
             Number of Guests <span className="text-rose-600">*</span>
           </label>
           <input
+            id="wizard-guest-count"
             type="number"
             min={1}
             max={1000000}
             value={data.guestCount === '' ? '' : data.guestCount}
             onChange={handleNumberChange('guestCount')}
             placeholder="e.g. 150"
+            aria-invalid={Boolean(errors.guestCount)}
+            aria-describedby={errors.guestCount ? 'wizard-guest-count-error' : undefined}
             className={WIZARD_INPUT_CLASS}
           />
           {errors.guestCount && (
-            <p className="mt-1.5 text-xs text-rose-700">{errors.guestCount}</p>
+            <p id="wizard-guest-count-error" role="alert" className="mt-1.5 text-xs text-rose-700 dark:text-rose-400">
+              {errors.guestCount}
+            </p>
           )}
         </div>
 
         <div className="grid grid-cols-3 gap-3">
           <div className="col-span-2">
-            <label className={WIZARD_LABEL_CLASS}>
+            <label htmlFor="wizard-total-budget" className={WIZARD_LABEL_CLASS}>
               Estimated Budget <span className="text-rose-600">*</span>
             </label>
             <input
+              id="wizard-total-budget"
               type="number"
               min={1}
               value={data.totalBudget === '' ? '' : data.totalBudget}
               onChange={handleNumberChange('totalBudget')}
               placeholder="e.g. 50000"
+              aria-invalid={Boolean(errors.totalBudget)}
+              aria-describedby={errors.totalBudget ? 'wizard-total-budget-error' : undefined}
               className={WIZARD_INPUT_CLASS}
             />
             {errors.totalBudget && (
-              <p className="mt-1.5 text-xs text-rose-700">{errors.totalBudget}</p>
+              <p id="wizard-total-budget-error" role="alert" className="mt-1.5 text-xs text-rose-700 dark:text-rose-400">
+                {errors.totalBudget}
+              </p>
             )}
           </div>
           <div>
-            <label className={WIZARD_LABEL_CLASS}>Currency</label>
+            <label htmlFor="wizard-currency" className={WIZARD_LABEL_CLASS}>Currency</label>
             <select
+              id="wizard-currency"
               value={data.currency}
               onChange={(e) => onChange({ currency: e.target.value })}
               className={WIZARD_INPUT_CLASS}

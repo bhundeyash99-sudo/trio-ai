@@ -1,33 +1,19 @@
 import React from 'react';
 import { CalendarClock, ListChecks, Users, Wallet } from 'lucide-react';
 import { formatCurrency, formatDateDisplay } from '../../utils/formatters.js';
-
-function splitSummaryParagraphs(text) {
-  if (!text || typeof text !== 'string') return [];
-  const sentences = text
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (sentences.length <= 2) return [text.trim()];
-  const paragraphs = [];
-  for (let i = 0; i < sentences.length; i += 2) {
-    paragraphs.push(sentences.slice(i, i + 2).join(' '));
-  }
-  return paragraphs;
-}
+import {
+  countScheduledActivities,
+  resolveEventSchedule,
+  splitSummaryParagraphs
+} from '../../utils/scheduleHelpers.js';
 
 export function OverviewTab({ event }) {
-  const { input, mastermindOutput, workhorseOutput, scheduleOptions } = event;
+  const { input, mastermindOutput, workhorseOutput } = event;
   const activeDates = input.eventDates || [];
   const summaryParagraphs = splitSummaryParagraphs(workhorseOutput?.executionSummary);
 
-  const activeDayWiseSchedule =
-    workhorseOutput?.dayWiseSchedule || scheduleOptions?.optionA?.dayWiseSchedule || [];
-  const scheduledActivitiesCount = activeDayWiseSchedule.reduce(
-    (sum, day) =>
-      sum + (day.items || []).filter((it) => it.type === 'activity').length,
-    0
-  );
+  const activeDayWiseSchedule = resolveEventSchedule(event);
+  const scheduledActivitiesCount = countScheduledActivities(activeDayWiseSchedule);
 
   return (
     <div className="space-y-6">

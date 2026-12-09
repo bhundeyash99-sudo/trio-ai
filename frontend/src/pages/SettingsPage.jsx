@@ -201,9 +201,14 @@ export function SettingsPage() {
             Switch between Light mode (default) and Dark Navy across TRIO AI.
           </p>
         </div>
-        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-[#0b111d]">
+        <div
+          role="group"
+          aria-label="Appearance mode selection"
+          className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-[#0b111d]"
+        >
           <button
             type="button"
+            aria-pressed={themeMode === 'dark'}
             onClick={() => setThemeMode('dark')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
               themeMode === 'dark'
@@ -211,11 +216,12 @@ export function SettingsPage() {
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
-            <Moon className="h-3.5 w-3.5" />
+            <Moon className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Dark</span>
           </button>
           <button
             type="button"
+            aria-pressed={themeMode === 'light'}
             onClick={() => setThemeMode('light')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
               themeMode === 'light'
@@ -223,7 +229,7 @@ export function SettingsPage() {
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
-            <Sun className="h-3.5 w-3.5" />
+            <Sun className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Light</span>
           </button>
         </div>
@@ -283,7 +289,10 @@ export function SettingsPage() {
         <form onSubmit={handleSaveOrUpdate} className="space-y-4">
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="settings-gemini-api-key"
+                className="text-xs font-medium text-slate-700 dark:text-slate-300"
+              >
                 {aiStatus.configured ? 'Update or Replace Gemini API Key' : 'Enter Gemini API Key'}
               </label>
               <a
@@ -293,12 +302,13 @@ export function SettingsPage() {
                 className="inline-flex items-center gap-1 text-xs font-medium text-cyan-700 hover:underline dark:text-cyan-300"
               >
                 <span>Get API key</span>
-                <ExternalLink className="h-3 w-3" />
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
             </div>
 
             <div className="relative">
               <input
+                id="settings-gemini-api-key"
                 type={showKey ? 'text' : 'password'}
                 value={apiKeyInput}
                 onChange={(e) => {
@@ -319,6 +329,7 @@ export function SettingsPage() {
                 onClick={() => setShowKey((s) => !s)}
                 className="absolute right-2.5 top-2 rounded p-1 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                 aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                aria-pressed={showKey}
               >
                 {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -327,6 +338,8 @@ export function SettingsPage() {
 
           {feedback && (
             <div
+              role={feedback.type === 'success' ? 'status' : 'alert'}
+              aria-live="polite"
               className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs ${
                 feedback.type === 'success'
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'
@@ -396,10 +409,14 @@ export function SettingsPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="settings-default-model"
+                className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
+              >
                 Default / Test Model
               </label>
               <select
+                id="settings-default-model"
                 value={modelPrefs.defaultModel}
                 onChange={(e) =>
                   setModelPrefs((p) => ({ ...p, defaultModel: e.target.value }))
@@ -415,10 +432,14 @@ export function SettingsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-violet-700 dark:text-violet-300">
+              <label
+                htmlFor="settings-mastermind-model"
+                className="mb-1 block text-xs font-medium text-violet-700 dark:text-violet-300"
+              >
                 Agent 1 — Mastermind
               </label>
               <select
+                id="settings-mastermind-model"
                 value={modelPrefs.mastermind}
                 onChange={(e) =>
                   setModelPrefs((p) => ({ ...p, mastermind: e.target.value }))
@@ -434,10 +455,14 @@ export function SettingsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-blue-700 dark:text-blue-300">
+              <label
+                htmlFor="settings-workhorse-model"
+                className="mb-1 block text-xs font-medium text-blue-700 dark:text-blue-300"
+              >
                 Agent 2 — Workhorse
               </label>
               <select
+                id="settings-workhorse-model"
                 value={modelPrefs.workhorse}
                 onChange={(e) =>
                   setModelPrefs((p) => ({ ...p, workhorse: e.target.value }))
@@ -453,10 +478,14 @@ export function SettingsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-cyan-700 dark:text-cyan-300">
+              <label
+                htmlFor="settings-devils-advocate-model"
+                className="mb-1 block text-xs font-medium text-cyan-700 dark:text-cyan-300"
+              >
                 Agent 3 — Devil's Advocate
               </label>
               <select
+                id="settings-devils-advocate-model"
                 value={modelPrefs.devilsAdvocate}
                 onChange={(e) =>
                   setModelPrefs((p) => ({ ...p, devilsAdvocate: e.target.value }))

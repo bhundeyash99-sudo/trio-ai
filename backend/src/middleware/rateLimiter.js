@@ -1,7 +1,7 @@
 import rateLimit from 'express-rate-limit';
 import { env } from '../config/env.js';
 
-const STATUS_POLLING_GET_PATTERN = /^\/events(?:\/[^/]+(?:\/agents)?)?$/;
+const STATUS_POLLING_GET_PATTERN = /^\/(?:events|audits)(?:\/[^/]+(?:\/agents)?)?$/;
 
 export const generalApiLimiter = rateLimit({
   windowMs: env.rateLimitWindowMs,

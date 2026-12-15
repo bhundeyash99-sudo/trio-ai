@@ -43,6 +43,16 @@ flowchart LR
 
 ## Implemented Features
 
+### 1. Universal Website Engineering Audit Engine
+- **Three Audit Modes (`/audits`)**:
+  - **Mode A (Live Website Audit)**: SSRF-guarded URL discovery (loopback/RFC1918/metadata/redirect blocking), tech-stack fingerprinting, HTTP security headers, cookies, CORS, broken link sampling, `robots.txt`/`sitemap.xml`, WCAG 2.2 AA indicators, SEO metadata, TTFB, asset budgets, and optional bounded Load Testing (`Baseline`, `Normal`, `Stress`, `Spike`, `Soak` with explicit production authorization gate).
+  - **Mode B (Source Code Audit)**: Safe ZIP ingestion (pure-Node ZIP extractor rejecting ZIP bombs, symlinks, and path traversal) and `--no-hooks` shallow Git clone analyzing secrets, SQLi/XSS/SSRF sinks, multi-framework endpoint discovery (Express, Next.js, FastAPI, Django, Laravel, Spring, OpenAPI), DB schemas/indexes/N+1/RLS/Firestore rules, code complexity/duplication, and assertion-backed test quality.
+  - **Mode C (Full Production Audit)**: Combined live website + source code assessment + optional Gemini AI code review layer with prompt-injection fencing and separated `tool_verified` / `ai_suggested` / `hypothesis` finding tiers.
+- **100-Point Weighted Scoring & Before/After Comparison (`/audits/compare`)**: Exact category weights (`Security 20`, `Performance 15`, `Code Quality 15`, `API 10`, `Database 10`, `Reliability & Load 10`, `Testing & QA 10`, `Accessibility 5`, `SEO 5`), explicit `INSUFFICIENT EVIDENCE` / `NOT TESTED` / `NOT APPLICABLE` / `BLOCKED` status separation, critical security red alert, and scope-aware historical comparison.
+- **Auth, RBAC & Multi-Format Export**: `scrypt` + HMAC-SHA256 authentication (`/api/auth/*`), `admin`/`auditor`/`viewer` RBAC, tenant isolation, async job queue with cancellation, and downloadable `JSON`, `CSV` (formula-injection safe), `HTML` (XSS-escaped), and multi-page Print/PDF reports.
+
+### 2. Multi-Agent Event Planning Suite (Preserved)
+
 - **5-Step Event Creation Wizard**: Basic info, consecutive multi-day date computation, scheduling preference (`Option A: Estimated Timings` vs `Option B: Let TRIO Decide` + per-day hard/flexible overrides), dynamic operational buffers/breaks/fixed activities/resources/ordering rules, and full review.
 - **User-Owned Gemini API Key Management**: Dedicated onboarding modal + **Settings** integration supporting key validation, AES-256-GCM encrypted server-side storage (`backend/src/services/keyManager.js`), masked key display, per-agent model selection (`gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemini-4-hydrogen`), connection testing, demo-mode fallback, and key removal.
 - **Event Workspace Dashboard**:

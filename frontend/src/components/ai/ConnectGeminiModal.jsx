@@ -25,11 +25,17 @@ export function ConnectGeminiModal() {
 
   const models = aiStatus.availableModels?.length ? aiStatus.availableModels : FALLBACK_MODELS;
   const [apiKeyInput, setApiKeyInput] = useState('');
-  const [selectedModel, setSelectedModel] = useState(aiStatus.model || 'gemini-3.8-flash');
+  const [selectedModel, setSelectedModel] = useState(aiStatus.model || 'gemini-4-hydrogen');
   const [showKey, setShowKey] = useState(false);
   const [testing, setTesting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
+
+  useEffect(() => {
+    if (aiStatus?.model) {
+      setSelectedModel(aiStatus.model);
+    }
+  }, [setupModalOpen, aiStatus?.model]);
 
   useEffect(() => {
     if (!setupModalOpen) return undefined;
@@ -51,6 +57,13 @@ export function ConnectGeminiModal() {
     setFeedback(null);
     try {
       const res = await api.testAiConnection(apiKeyInput.trim(), selectedModel);
+      if (!res.ok) {
+        setFeedback({
+          type: 'error',
+          message: res.message || 'Connection test failed.'
+        });
+        return;
+      }
       setFeedback({ type: 'success', message: res.message });
     } catch (err) {
       setFeedback({

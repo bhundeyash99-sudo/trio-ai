@@ -86,7 +86,7 @@ export async function executeTrioOrchestration({
   const manager = keyManager || defaultKeyManager;
   const modelPrefs = await manager.getModelPreferences(userId);
   const buildFallbacks = (primary) => {
-    const preferredOrder = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-3.8-flash'];
+    const preferredOrder = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
     const pool = [...new Set([...preferredOrder, ...VALID_GEMINI_MODEL_IDS])];
     return pool.filter((id) => id !== primary);
   };

@@ -161,9 +161,9 @@ flowchart LR
 | `PGSSLMODE` | Set `disable` only if connecting to non-TLS Postgres | `require` |
 | `GEMINI_API_KEY` | Optional default Google Gemini key (or configure per-user via UI) | `AIzaSy...` |
 | `KEY_ENCRYPTION_SECRET` | Secret (16+ chars) used to derive AES-256-GCM encryption key | `strong-32-char-random-secret` |
-| `GEMINI_MODEL` | Default model used for connection checks and fallbacks | `gemini-3.8-flash` |
+| `GEMINI_MODEL` | Default model used for connection checks and fallbacks | `gemini-4-hydrogen` |
 | `MASTERMIND_MODEL` | Model override for Mastermind | `gemini-4-hydrogen` |
-| `WORKHORSE_MODEL` | Model override for Workhorse | `gemini-3.8-flash` |
+| `WORKHORSE_MODEL` | Model override for Workhorse | `gemini-4-hydrogen` |
 | `DEVILS_ADVOCATE_MODEL` | Model override for Devil's Advocate | `gemini-4-hydrogen` |
 | `GEMINI_TIMEOUT_MS` | Per-attempt Gemini API timeout in milliseconds | `45000` |
 | `RATE_LIMIT_WINDOW_MS` | Express rate limiter window in ms | `900000` |

@@ -451,3 +451,102 @@ test('errorHandler masks internal 500 details in production and redacts AIza sec
     console.error = origConsoleError;
   }
 });
+
+test('POST /ai/test returns 200 diagnostic result on failed checks and defaults to gemini-4-hydrogen', async () => {
+  if (!process.env.GEMINI_MODEL) {
+    assert.equal(env.geminiModel, 'gemini-4-hydrogen');
+  }
+  if (!process.env.WORKHORSE_MODEL) {
+    assert.equal(env.defaultAgentModels.workhorse, 'gemini-4-hydrogen');
+  }
+
+  const invalidKey = 'AIzaSyInvalidDiagnosticKey0000000';
+  const validKey = 'AIzaSyValidDiagnosticKey111111111';
+
+  const stubTestKey = async ({ apiKey, model }) => {
+    if (apiKey === invalidKey) {
+      return {
+        ok: false,
+        status: AI_CONNECTION_STATUS.INVALID_KEY,
+        code: 'INVALID_API_KEY',
+        message: 'The provided Gemini API key is invalid or lacks permission.',
+        model,
+        checkedAt: new Date().toISOString()
+      };
+    }
+    return {
+      ok: true,
+      status: AI_CONNECTION_STATUS.CONNECTED,
+      code: 'CONNECTED',
+      message: `Connected to Google Gemini (${model}).`,
+      model,
+      checkedAt: new Date().toISOString()
+    };
+  };
+
+  const { baseUrl, close } = await setupEphemeralServer({ testKeyFn: stubTestKey });
+  try {
+    // 1. No key configured returns 200 with ok: false instead of 400 Bad Request
+    const unconfiguredRes = await fetch(`${baseUrl}/ai/test`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({})
+    });
+    const unconfiguredBody = await unconfiguredRes.json();
+    assert.equal(unconfiguredRes.status, 200);
+    assert.equal(unconfiguredBody.ok, false);
+    assert.equal(unconfiguredBody.status, 'not_configured');
+
+    // 2. Invalid key diagnostic returns 200 with ok: false and INVALID_API_KEY
+    const badRes = await fetch(`${baseUrl}/ai/test`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apiKey: invalidKey })
+    });
+    const badBody = await badRes.json();
+    assert.equal(badRes.status, 200);
+    assert.equal(badBody.ok, false);
+    assert.equal(badBody.code, 'INVALID_API_KEY');
+
+    // 3. Omitting model defaults to gemini-4-hydrogen
+    const okRes = await fetch(`${baseUrl}/ai/test`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apiKey: validKey })
+    });
+    const okBody = await okRes.json();
+    assert.equal(okRes.status, 200);
+    assert.equal(okBody.ok, true);
+    assert.equal(okBody.model, 'gemini-4-hydrogen');
+  } finally {
+    await close();
+  }
+});
+
+test('testGeminiApiKey falls back on unavailable model (404/503) without retrying invalid keys', async () => {
+  const validKey = 'AIzaSyTestFallbackKeyValue1234567890';
+  const attempted = [];
+
+  const res = await testGeminiApiKey({
+    apiKey: validKey,
+    model: 'gemini-3.8-flash',
+    clientFactory: () => ({
+      models: {
+        generateContent: async ({ model }) => {
+          attempted.push(model);
+          if (model === 'gemini-3.8-flash') {
+            const err = new Error('Model is NOT_FOUND');
+            err.status = 404;
+            throw err;
+          }
+          return { text: 'OK' };
+        }
+      }
+    })
+  });
+
+  assert.equal(res.ok, true);
+  assert.deepEqual(attempted, ['gemini-3.8-flash', 'gemini-4-hydrogen']);
+  assert.equal(res.model, 'gemini-4-hydrogen');
+  assert.equal(res.fallbackFrom, 'gemini-3.8-flash');
+});

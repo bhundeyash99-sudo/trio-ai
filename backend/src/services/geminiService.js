@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { GoogleGenAI } from '@google/genai';
-import { env, isValidKeyShape } from '../config/env.js';
+import { env, isValidKeyShape, VALID_GEMINI_MODEL_IDS } from '../config/env.js';
 import { AI_CONNECTION_STATUS, keyManager } from './keyManager.js';
 
 export class GeminiError extends Error {
@@ -175,41 +175,69 @@ export async function testGeminiApiKey({
     };
   }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  const candidateModels = [...new Set([model, 'gemini-4-hydrogen', ...VALID_GEMINI_MODEL_IDS].filter(Boolean))];
+  let lastClassified = null;
 
-  try {
-    const client = clientFactory(trimmed);
-    await client.models.generateContent({
-      model,
-      contents: 'Reply with OK.',
-      config: {
-        temperature: 0,
-        abortSignal: controller.signal
+  for (let i = 0; i < candidateModels.length; i++) {
+    const activeModel = candidateModels[i];
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+    try {
+      const client = clientFactory(trimmed);
+      await client.models.generateContent({
+        model: activeModel,
+        contents: 'Reply with OK.',
+        config: {
+          temperature: 0,
+          abortSignal: controller.signal
+        }
+      });
+
+      const usedFallback = activeModel !== model;
+      return {
+        ok: true,
+        status: AI_CONNECTION_STATUS.CONNECTED,
+        code: 'CONNECTED',
+        message: usedFallback
+          ? `Connected to Google Gemini (${activeModel}). (${model} was unavailable or overloaded.)`
+          : `Connected to Google Gemini (${activeModel}).`,
+        model: activeModel,
+        ...(usedFallback ? { fallbackFrom: model } : {}),
+        checkedAt
+      };
+    } catch (err) {
+      const classified = classifyGeminiError(err, trimmed, activeModel);
+      lastClassified = classified;
+
+      // Only fall back to another supported model on model-level availability/overload errors
+      const isModelLevelError =
+        classified.code === 'GEMINI_MODEL_UNAVAILABLE' ||
+        classified.code === 'GEMINI_MODEL_OVERLOADED';
+
+      if (!isModelLevelError) {
+        return {
+          ok: false,
+          status: classified.status,
+          code: classified.code,
+          message: classified.message,
+          model: activeModel,
+          checkedAt
+        };
       }
-    });
-
-    return {
-      ok: true,
-      status: AI_CONNECTION_STATUS.CONNECTED,
-      code: 'CONNECTED',
-      message: `Connected to Google Gemini (${model}).`,
-      model,
-      checkedAt
-    };
-  } catch (err) {
-    const classified = classifyGeminiError(err, trimmed, model);
-    return {
-      ok: false,
-      status: classified.status,
-      code: classified.code,
-      message: classified.message,
-      model,
-      checkedAt
-    };
-  } finally {
-    clearTimeout(timeoutId);
+    } finally {
+      clearTimeout(timeoutId);
+    }
   }
+
+  return {
+    ok: false,
+    status: lastClassified?.status || AI_CONNECTION_STATUS.CONNECTION_FAILED,
+    code: lastClassified?.code || 'GEMINI_UPSTREAM_ERROR',
+    message: lastClassified?.message || `Could not reach Gemini model (${model}).`,
+    model,
+    checkedAt
+  };
 }
 
 function extractJsonText(rawText) {

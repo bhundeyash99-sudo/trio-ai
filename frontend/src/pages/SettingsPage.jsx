@@ -58,17 +58,17 @@ export function SettingsPage() {
 
   const models = aiStatus.availableModels?.length ? aiStatus.availableModels : FALLBACK_MODELS;
   const [modelPrefs, setModelPrefs] = useState({
-    defaultModel: aiStatus.model || 'gemini-3.8-flash',
+    defaultModel: aiStatus.model || 'gemini-4-hydrogen',
     mastermind: aiStatus.agentModels?.mastermind || 'gemini-4-hydrogen',
-    workhorse: aiStatus.agentModels?.workhorse || 'gemini-3.8-flash',
+    workhorse: aiStatus.agentModels?.workhorse || 'gemini-4-hydrogen',
     devilsAdvocate: aiStatus.agentModels?.devilsAdvocate || 'gemini-4-hydrogen'
   });
 
   useEffect(() => {
     setModelPrefs({
-      defaultModel: aiStatus.model || 'gemini-3.8-flash',
+      defaultModel: aiStatus.model || 'gemini-4-hydrogen',
       mastermind: aiStatus.agentModels?.mastermind || 'gemini-4-hydrogen',
-      workhorse: aiStatus.agentModels?.workhorse || 'gemini-3.8-flash',
+      workhorse: aiStatus.agentModels?.workhorse || 'gemini-4-hydrogen',
       devilsAdvocate: aiStatus.agentModels?.devilsAdvocate || 'gemini-4-hydrogen'
     });
   }, [aiStatus.model, aiStatus.agentModels]);
@@ -138,8 +138,15 @@ export function SettingsPage() {
     setFeedback(null);
     try {
       const candidate = apiKeyInput.trim() || undefined;
-      const res = await api.testAiConnection(candidate);
+      const res = await api.testAiConnection(candidate, modelPrefs.defaultModel);
       await refreshStatus({ openOnUnconfigured: false });
+      if (!res.ok) {
+        setFeedback({
+          type: 'error',
+          message: res.message || 'Connection test failed.'
+        });
+        return;
+      }
       setFeedback({ type: 'success', message: res.message });
     } catch (err) {
       await refreshStatus({ openOnUnconfigured: false });
@@ -554,9 +561,9 @@ export function SettingsPage() {
 {`PORT=5000
 FRONTEND_URL=http://localhost:5173
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.8-flash
+GEMINI_MODEL=gemini-4-hydrogen
 MASTERMIND_MODEL=gemini-4-hydrogen
-WORKHORSE_MODEL=gemini-3.8-flash
+WORKHORSE_MODEL=gemini-4-hydrogen
 DEVILS_ADVOCATE_MODEL=gemini-4-hydrogen
 KEY_ENCRYPTION_SECRET=your_32_char_random_encryption_secret`}
         </pre>

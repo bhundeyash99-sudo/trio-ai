@@ -72,9 +72,10 @@ export function createAiConfigRouter({
       if (!keyToTest) {
         const active = await keyManager.getActiveApiKey(userId);
         if (!active.apiKey) {
-          return res.status(400).json({
+          return res.status(200).json({
             ok: false,
             status: 'not_configured',
+            code: 'NOT_CONFIGURED',
             message: 'No Gemini API key is configured to test.'
           });
         }
@@ -95,12 +96,13 @@ export function createAiConfigRouter({
         ? await keyManager.getPublicStatus(userId)
         : null;
 
-      res.status(result.ok ? 200 : 400).json({
+      res.status(200).json({
         ok: result.ok,
         status: result.status,
         code: result.code,
         message: result.message,
         model: result.model,
+        ...(result.fallbackFrom ? { fallbackFrom: result.fallbackFrom } : {}),
         checkedAt: result.checkedAt,
         maskedKey: maskApiKey(keyToTest),
         ...(currentStatus ? { config: currentStatus } : {})

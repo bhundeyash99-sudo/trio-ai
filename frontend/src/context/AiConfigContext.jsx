@@ -5,6 +5,11 @@ const AiConfigContext = createContext(null);
 
 export const FALLBACK_MODELS = [
   {
+    id: 'gemini-4-hydrogen',
+    label: 'Gemini 4 Hydrogen',
+    description: 'Default high-capability reasoning for strategy, scheduling, and critical audits'
+  },
+  {
     id: 'gemini-3.8-flash',
     label: 'Gemini 3.8 Flash',
     description: 'Fast, balanced reasoning and reliable structured execution'
@@ -13,11 +18,6 @@ export const FALLBACK_MODELS = [
     id: 'gemini-3.5-flash-lite',
     label: 'Gemini 3.5 Flash-Lite',
     description: 'Ultra-fast, lightweight model for rapid passes and checks'
-  },
-  {
-    id: 'gemini-4-hydrogen',
-    label: 'Gemini 4 Hydrogen',
-    description: 'High-capability reasoning for complex strategy and critical audits'
   }
 ];
 
@@ -26,10 +26,10 @@ const DEFAULT_STATUS = {
   status: 'not_configured',
   maskedKey: null,
   source: 'none',
-  model: 'gemini-3.8-flash',
+  model: 'gemini-4-hydrogen',
   agentModels: {
     mastermind: 'gemini-4-hydrogen',
-    workhorse: 'gemini-3.8-flash',
+    workhorse: 'gemini-4-hydrogen',
     devilsAdvocate: 'gemini-4-hydrogen'
   },
   availableModels: FALLBACK_MODELS,

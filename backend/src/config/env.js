@@ -9,6 +9,11 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 export const AVAILABLE_GEMINI_MODELS = [
   {
+    id: 'gemini-4-hydrogen',
+    label: 'Gemini 4 Hydrogen',
+    description: 'Default high-capability reasoning for strategy, scheduling, and critical audits'
+  },
+  {
     id: 'gemini-3.8-flash',
     label: 'Gemini 3.8 Flash',
     description: 'Fast, balanced reasoning and reliable structured execution'
@@ -17,11 +22,6 @@ export const AVAILABLE_GEMINI_MODELS = [
     id: 'gemini-3.5-flash-lite',
     label: 'Gemini 3.5 Flash-Lite',
     description: 'Ultra-fast, lightweight model for rapid passes and checks'
-  },
-  {
-    id: 'gemini-4-hydrogen',
-    label: 'Gemini 4 Hydrogen',
-    description: 'High-capability reasoning for complex strategy and critical audits'
   }
 ];
 
@@ -38,10 +38,10 @@ export const env = {
   databaseUrl: process.env.DATABASE_URL?.trim() || '',
   pgSslMode: process.env.PGSSLMODE?.trim() || '',
   geminiApiKey: process.env.GEMINI_API_KEY?.trim() || '',
-  geminiModel: process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash',
+  geminiModel: process.env.GEMINI_MODEL?.trim() || 'gemini-4-hydrogen',
   defaultAgentModels: {
     mastermind: process.env.MASTERMIND_MODEL?.trim() || 'gemini-4-hydrogen',
-    workhorse: process.env.WORKHORSE_MODEL?.trim() || 'gemini-3.8-flash',
+    workhorse: process.env.WORKHORSE_MODEL?.trim() || 'gemini-4-hydrogen',
     devilsAdvocate: process.env.DEVILS_ADVOCATE_MODEL?.trim() || 'gemini-4-hydrogen'
   },
   keyEncryptionSecret: process.env.KEY_ENCRYPTION_SECRET?.trim() || '',

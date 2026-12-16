@@ -48,35 +48,47 @@ export class EventStore {
     return run;
   }
 
-  async listEvents() {
+  async listEvents(userId) {
+    if (!userId) return [];
     if (this.useDatabase) {
       await initDatabase();
       const pool = getPool();
       const res = await pool.query(
-        'SELECT data FROM trio_events ORDER BY created_at DESC'
+        'SELECT data FROM trio_events WHERE user_id = $1 ORDER BY created_at DESC',
+        [userId]
       );
       return res.rows.map((r) => structuredClone(r.data));
     }
 
     const db = await this._ensureLoaded();
-    return Object.values(db.events).sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+    return Object.values(db.events)
+      .filter((ev) => ev?.userId === userId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .map((ev) => structuredClone(ev));
   }
 
-  async getEvent(id) {
+  async getEvent(id, userId) {
+    if (!userId) return null;
     if (this.useDatabase) {
       await initDatabase();
       const pool = getPool();
-      const res = await pool.query('SELECT data FROM trio_events WHERE id = $1', [id]);
+      const res = await pool.query(
+        'SELECT data FROM trio_events WHERE id = $1 AND user_id = $2',
+        [id, userId]
+      );
       return res.rows[0] ? structuredClone(res.rows[0].data) : null;
     }
 
     const db = await this._ensureLoaded();
-    return db.events[id] ? structuredClone(db.events[id]) : null;
+    const record = db.events[id];
+    if (!record || record.userId !== userId) return null;
+    return structuredClone(record);
   }
 
   async saveEvent(eventRecord) {
+    if (!eventRecord?.userId) {
+      throw new Error('Cannot save event without userId ownership.');
+    }
     if (this.useDatabase) {
       await initDatabase();
       const pool = getPool();
@@ -84,12 +96,13 @@ export class EventStore {
       const createdAt = cloned.createdAt || new Date().toISOString();
       const updatedAt = cloned.updatedAt || createdAt;
       await pool.query(
-        `INSERT INTO trio_events (id, data, created_at, updated_at)
-         VALUES ($1, $2::jsonb, $3::timestamptz, $4::timestamptz)
+        `INSERT INTO trio_events (id, user_id, data, created_at, updated_at)
+         VALUES ($1, $2, $3::jsonb, $4::timestamptz, $5::timestamptz)
          ON CONFLICT (id) DO UPDATE
          SET data = EXCLUDED.data,
-             updated_at = EXCLUDED.updated_at`,
-        [cloned.id, JSON.stringify(cloned), createdAt, updatedAt]
+             updated_at = EXCLUDED.updated_at
+         WHERE trio_events.user_id = EXCLUDED.user_id`,
+        [cloned.id, cloned.userId, JSON.stringify(cloned), createdAt, updatedAt]
       );
       return structuredClone(cloned);
     }
@@ -102,7 +115,8 @@ export class EventStore {
     });
   }
 
-  async updateEvent(id, updater) {
+  async updateEvent(id, updater, userId) {
+    if (!userId) return null;
     if (this.useDatabase) {
       return this._enqueue(async () => {
         await initDatabase();
@@ -111,8 +125,8 @@ export class EventStore {
         try {
           await client.query('BEGIN');
           const res = await client.query(
-            'SELECT data FROM trio_events WHERE id = $1 FOR UPDATE',
-            [id]
+            'SELECT data FROM trio_events WHERE id = $1 AND user_id = $2 FOR UPDATE',
+            [id, userId]
           );
           if (!res.rows[0]) {
             await client.query('ROLLBACK');
@@ -123,12 +137,13 @@ export class EventStore {
             typeof updater === 'function'
               ? updater(structuredClone(existing))
               : { ...existing, ...updater };
+          updated.userId = existing.userId;
           updated.updatedAt = new Date().toISOString();
           await client.query(
             `UPDATE trio_events
              SET data = $2::jsonb, updated_at = $3::timestamptz
-             WHERE id = $1`,
-            [id, JSON.stringify(updated), updated.updatedAt]
+             WHERE id = $1 AND user_id = $4`,
+            [id, JSON.stringify(updated), updated.updatedAt, userId]
           );
           await client.query('COMMIT');
           return structuredClone(updated);
@@ -144,9 +159,10 @@ export class EventStore {
     return this._enqueue(async () => {
       const db = await this._ensureLoaded();
       const existing = db.events[id];
-      if (!existing) return null;
+      if (!existing || existing.userId !== userId) return null;
       const updated =
         typeof updater === 'function' ? updater(structuredClone(existing)) : { ...existing, ...updater };
+      updated.userId = existing.userId;
       updated.updatedAt = new Date().toISOString();
       db.events[id] = updated;
       await this._flush();
@@ -154,17 +170,22 @@ export class EventStore {
     });
   }
 
-  async deleteEvent(id) {
+  async deleteEvent(id, userId) {
+    if (!userId) return false;
     if (this.useDatabase) {
       await initDatabase();
       const pool = getPool();
-      const res = await pool.query('DELETE FROM trio_events WHERE id = $1', [id]);
+      const res = await pool.query(
+        'DELETE FROM trio_events WHERE id = $1 AND user_id = $2',
+        [id, userId]
+      );
       return res.rowCount > 0;
     }
 
     return this._enqueue(async () => {
       const db = await this._ensureLoaded();
-      if (!db.events[id]) return false;
+      const existing = db.events[id];
+      if (!existing || existing.userId !== userId) return false;
       delete db.events[id];
       await this._flush();
       return true;

@@ -48,7 +48,11 @@ export const env = {
   rateLimitWindowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
   rateLimitMaxRequests: Number(process.env.RATE_LIMIT_MAX_REQUESTS) || 150,
   aiGenerateMaxRequests: Number(process.env.AI_GENERATE_MAX_REQUESTS) || 25,
-  geminiTimeoutMs: Number(process.env.GEMINI_TIMEOUT_MS) || 45000
+  geminiTimeoutMs: Number(process.env.GEMINI_TIMEOUT_MS) || 45000,
+  firebaseProjectId: process.env.FIREBASE_PROJECT_ID?.trim() || 'trio-ai-8688e',
+  firebaseClientEmail: process.env.FIREBASE_CLIENT_EMAIL?.trim() || '',
+  firebasePrivateKey: process.env.FIREBASE_PRIVATE_KEY?.trim() || '',
+  firebaseServiceAccountJson: process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim() || ''
 };
 
 export function isValidKeyShape(key) {

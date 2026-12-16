@@ -30,18 +30,32 @@ async function setupEphemeralServer({ testKeyFn } = {}) {
     store,
     keyManager,
     testKeyFn,
-    enableRateLimit: false
+    enableRateLimit: false,
+    verifyIdToken: async (token) => ({
+      uid: token || 'test-user-a',
+      email: 'test@example.com',
+      email_verified: true
+    })
   });
 
   const server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });
   const baseUrl = `http://127.0.0.1:${server.address().port}/api`;
+  const authFetch = (url, init = {}) =>
+    fetch(url, {
+      ...init,
+      headers: {
+        Authorization: 'Bearer test-user-a',
+        ...(init.headers || {})
+      }
+    });
 
   return {
     baseUrl,
     keysPath,
     keyManager,
+    authFetch,
     close: async () => {
       await new Promise((resolve) => server.close(resolve));
       await fs.rm(tmpDir, { recursive: true, force: true });
@@ -109,11 +123,11 @@ test('AI config routes validate, save, mask, test, update, and remove Gemini API
     };
   };
 
-  const { baseUrl, close } = await setupEphemeralServer({ testKeyFn: stubTestKey });
+  const { baseUrl, authFetch, close } = await setupEphemeralServer({ testKeyFn: stubTestKey });
 
   try {
     // 1. Initial status
-    const initRes = await fetch(`${baseUrl}/ai/status`);
+    const initRes = await authFetch(`${baseUrl}/ai/status`);
     const initBody = await initRes.json();
     assert.equal(initRes.status, 200);
     if (initBody.source === 'none') {
@@ -122,7 +136,7 @@ test('AI config routes validate, save, mask, test, update, and remove Gemini API
     }
 
     // 2. Reject invalid key without saving
-    const badRes = await fetch(`${baseUrl}/ai/key`, {
+    const badRes = await authFetch(`${baseUrl}/ai/key`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ apiKey: invalidKey })
@@ -133,7 +147,7 @@ test('AI config routes validate, save, mask, test, update, and remove Gemini API
     assert.equal(badBody.status, 'invalid_key');
 
     // 3. Save valid key and verify response never contains raw key
-    const saveRes = await fetch(`${baseUrl}/ai/key`, {
+    const saveRes = await authFetch(`${baseUrl}/ai/key`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ apiKey: validKey })
@@ -147,7 +161,7 @@ test('AI config routes validate, save, mask, test, update, and remove Gemini API
     assert.equal(JSON.stringify(saveBody).includes(validKey), false);
 
     // 4. Test saved connection without sending key in body
-    const testSavedRes = await fetch(`${baseUrl}/ai/test`, {
+    const testSavedRes = await authFetch(`${baseUrl}/ai/test`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({})
@@ -158,7 +172,7 @@ test('AI config routes validate, save, mask, test, update, and remove Gemini API
     assert.equal(JSON.stringify(testSavedBody).includes(validKey), false);
 
     // 5. Replace key
-    const replaceRes = await fetch(`${baseUrl}/ai/key`, {
+    const replaceRes = await authFetch(`${baseUrl}/ai/key`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ apiKey: replacementKey })
@@ -169,7 +183,7 @@ test('AI config routes validate, save, mask, test, update, and remove Gemini API
     assert.equal(JSON.stringify(replaceBody).includes(replacementKey), false);
 
     // 6. Update model preferences across the 3 supported models
-    const modRes = await fetch(`${baseUrl}/ai/models`, {
+    const modRes = await authFetch(`${baseUrl}/ai/models`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -189,7 +203,7 @@ test('AI config routes validate, save, mask, test, update, and remove Gemini API
     assert.equal(modBody.agentModels.devilsAdvocate, 'gemini-3.5-flash-lite');
 
     // 7. Remove key
-    const delRes = await fetch(`${baseUrl}/ai/key`, { method: 'DELETE' });
+    const delRes = await authFetch(`${baseUrl}/ai/key`, { method: 'DELETE' });
     const delBody = await delRes.json();
     assert.equal(delRes.status, 200);
     assert.equal(delBody.removed, true);
@@ -484,10 +498,10 @@ test('POST /ai/test returns 200 diagnostic result on failed checks and defaults 
     };
   };
 
-  const { baseUrl, close } = await setupEphemeralServer({ testKeyFn: stubTestKey });
+  const { baseUrl, authFetch, close } = await setupEphemeralServer({ testKeyFn: stubTestKey });
   try {
     // 1. No key configured returns 200 with ok: false instead of 400 Bad Request
-    const unconfiguredRes = await fetch(`${baseUrl}/ai/test`, {
+    const unconfiguredRes = await authFetch(`${baseUrl}/ai/test`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({})
@@ -498,7 +512,7 @@ test('POST /ai/test returns 200 diagnostic result on failed checks and defaults 
     assert.equal(unconfiguredBody.status, 'not_configured');
 
     // 2. Invalid key diagnostic returns 200 with ok: false and INVALID_API_KEY
-    const badRes = await fetch(`${baseUrl}/ai/test`, {
+    const badRes = await authFetch(`${baseUrl}/ai/test`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ apiKey: invalidKey })
@@ -509,7 +523,7 @@ test('POST /ai/test returns 200 diagnostic result on failed checks and defaults 
     assert.equal(badBody.code, 'INVALID_API_KEY');
 
     // 3. Omitting model defaults to gemini-4-hydrogen
-    const okRes = await fetch(`${baseUrl}/ai/test`, {
+    const okRes = await authFetch(`${baseUrl}/ai/test`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ apiKey: validKey })

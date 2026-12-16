@@ -29,7 +29,14 @@ const updateModelsSchema = z.object({
 });
 
 export function resolveAccountId(req) {
-  return req.user?.id || 'default';
+  const uid = req.user?.uid || req.user?.id;
+  if (!uid) {
+    const err = new Error('Authentication required.');
+    err.statusCode = 401;
+    err.code = 'UNAUTHORIZED';
+    throw err;
+  }
+  return uid;
 }
 
 export function createAiConfigRouter({

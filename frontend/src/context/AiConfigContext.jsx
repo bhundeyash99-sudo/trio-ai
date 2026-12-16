@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api } from '../services/api.js';
+import { useAuth } from './AuthContext.jsx';
 
 const AiConfigContext = createContext(null);
 
@@ -38,12 +39,18 @@ const DEFAULT_STATUS = {
 };
 
 export function AiConfigProvider({ children }) {
+  const { isAuthenticated, user, loading: authLoading } = useAuth();
   const [aiStatus, setAiStatus] = useState(DEFAULT_STATUS);
   const [loading, setLoading] = useState(true);
   const [setupModalOpen, setSetupModalOpen] = useState(false);
   const [demoModeSkipped, setDemoModeSkipped] = useState(false);
 
   const refreshStatus = useCallback(async ({ openOnUnconfigured = false } = {}) => {
+    if (!isAuthenticated) {
+      setAiStatus(DEFAULT_STATUS);
+      setLoading(false);
+      return null;
+    }
     try {
       const res = await api.getAiStatus();
       setAiStatus(res);
@@ -61,11 +68,24 @@ export function AiConfigProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAuthenticated]);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!isAuthenticated) {
+      setAiStatus(DEFAULT_STATUS);
+      setSetupModalOpen(false);
+      setDemoModeSkipped(false);
+      setLoading(false);
+      return;
+    }
+
+    setAiStatus(DEFAULT_STATUS);
+    setDemoModeSkipped(false);
+    setSetupModalOpen(false);
+    setLoading(true);
     refreshStatus({ openOnUnconfigured: true });
-  }, [refreshStatus]);
+  }, [authLoading, isAuthenticated, user?.uid, refreshStatus]);
 
   const openSetupModal = useCallback(() => setSetupModalOpen(true), []);
   const closeSetupModal = useCallback(() => setSetupModalOpen(false), []);

@@ -86,9 +86,10 @@ function computePayloadHash(obj) {
   return crypto.createHash('sha256').update(JSON.stringify(obj)).digest('hex');
 }
 
-function buildInitialEventRecord(eventId, normalizedInput, now) {
+function buildInitialEventRecord(eventId, normalizedInput, now, userId) {
   return {
     id: eventId,
+    userId,
     createdAt: now,
     updatedAt: now,
     input: normalizedInput,
@@ -166,10 +167,11 @@ export function createEventRouter({
   const inFlightHashes = new Map();
   const inFlightRevisions = new Set();
 
-  // List all events
-  router.get('/events', async (_req, res, next) => {
+  // List all events for the authenticated user
+  router.get('/events', async (req, res, next) => {
     try {
-      const events = await store.listEvents();
+      const userId = resolveAccountId(req);
+      const events = await store.listEvents(userId);
       res.json({
         events: events.map(summarizeEvent)
       });
@@ -195,10 +197,10 @@ export function createEventRouter({
       const parsed = eventInputSchema.parse(rawPayload);
       const normalizedInput = normalizeEventInput(parsed);
 
-      const idempotencyKey = req.get('x-idempotency-key') || computePayloadHash(normalizedInput);
+      const idempotencyKey = `${userId}:${req.get('x-idempotency-key') || computePayloadHash(normalizedInput)}`;
       const existingId = inFlightHashes.get(idempotencyKey);
       if (existingId) {
-        const existingEvent = await store.getEvent(existingId);
+        const existingEvent = await store.getEvent(existingId, userId);
         if (existingEvent && existingEvent.pipelineStatus === 'running') {
           return res.status(200).json({
             eventId: existingEvent.id,
@@ -210,7 +212,7 @@ export function createEventRouter({
 
       const eventId = uuidv4();
       const now = new Date().toISOString();
-      const initialRecord = buildInitialEventRecord(eventId, normalizedInput, now);
+      const initialRecord = buildInitialEventRecord(eventId, normalizedInput, now, userId);
 
       await store.saveEvent(initialRecord);
       inFlightHashes.set(idempotencyKey, eventId);
@@ -223,21 +225,29 @@ export function createEventRouter({
             userId,
             keyManager,
             onProgress: async (progressState) => {
-              await store.updateEvent(eventId, (prev) => ({
-                ...prev,
-                ...progressState
-              }));
+              await store.updateEvent(
+                eventId,
+                (prev) => ({
+                  ...prev,
+                  ...progressState
+                }),
+                userId
+              );
             }
           });
         } catch (err) {
-          await store.updateEvent(eventId, (prev) => ({
-            ...prev,
-            pipelineStatus: 'failed',
-            error: {
-              message: err.message || 'Pipeline failed',
-              code: err.code || 'PIPELINE_FAILED'
-            }
-          }));
+          await store.updateEvent(
+            eventId,
+            (prev) => ({
+              ...prev,
+              pipelineStatus: 'failed',
+              error: {
+                message: err.message || 'Pipeline failed',
+                code: err.code || 'PIPELINE_FAILED'
+              }
+            }),
+            userId
+          );
           if (syncMode) throw err;
         } finally {
           inFlightHashes.delete(idempotencyKey);
@@ -246,7 +256,7 @@ export function createEventRouter({
 
       if (syncMode) {
         await runPipeline();
-        const completed = await store.getEvent(eventId);
+        const completed = await store.getEvent(eventId, userId);
         return res.status(200).json({ eventId, event: completed });
       }
 
@@ -265,8 +275,9 @@ export function createEventRouter({
   // Get full event details
   router.get('/events/:id', async (req, res, next) => {
     try {
+      const userId = resolveAccountId(req);
       const eventId = assertValidEventId(req.params.id);
-      const event = await store.getEvent(eventId);
+      const event = await store.getEvent(eventId, userId);
       if (!event) {
         return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
       }
@@ -279,8 +290,9 @@ export function createEventRouter({
   // Delete an event
   router.delete('/events/:id', async (req, res, next) => {
     try {
+      const userId = resolveAccountId(req);
       const eventId = assertValidEventId(req.params.id);
-      const deleted = await store.deleteEvent(eventId);
+      const deleted = await store.deleteEvent(eventId, userId);
       if (!deleted) {
         return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
       }
@@ -293,8 +305,9 @@ export function createEventRouter({
   // Get live agent activity and execution history
   router.get('/events/:id/agents', async (req, res, next) => {
     try {
+      const userId = resolveAccountId(req);
       const eventId = assertValidEventId(req.params.id);
-      const event = await store.getEvent(eventId);
+      const event = await store.getEvent(eventId, userId);
       if (!event) {
         return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
       }
@@ -332,7 +345,7 @@ export function createEventRouter({
       });
       if (!hasKey) return;
 
-      const event = await store.getEvent(eventId);
+      const event = await store.getEvent(eventId, userId);
       if (!event) {
         return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
       }
@@ -359,12 +372,16 @@ export function createEventRouter({
       inFlightRevisions.add(eventId);
       lockedEventId = eventId;
 
-      await store.updateEvent(event.id, (prev) => ({
-        ...prev,
-        input: nextInput,
-        pipelineStatus: 'running',
-        error: null
-      }));
+      await store.updateEvent(
+        event.id,
+        (prev) => ({
+          ...prev,
+          input: nextInput,
+          pipelineStatus: 'running',
+          error: null
+        }),
+        userId
+      );
 
       const syncMode = Boolean(req.body?.sync || req.query?.sync === 'true');
       const runRevision = async () => {
@@ -377,18 +394,26 @@ export function createEventRouter({
             userId,
             keyManager,
             onProgress: async (progressState) => {
-              await store.updateEvent(event.id, (prev) => ({
-                ...prev,
-                ...progressState
-              }));
+              await store.updateEvent(
+                event.id,
+                (prev) => ({
+                  ...prev,
+                  ...progressState
+                }),
+                userId
+              );
             }
           });
         } catch (err) {
-          await store.updateEvent(event.id, (prev) => ({
-            ...prev,
-            pipelineStatus: 'failed',
-            error: { message: err.message, code: err.code || 'REVISION_FAILED' }
-          }));
+          await store.updateEvent(
+            event.id,
+            (prev) => ({
+              ...prev,
+              pipelineStatus: 'failed',
+              error: { message: err.message, code: err.code || 'REVISION_FAILED' }
+            }),
+            userId
+          );
           if (syncMode) throw err;
         } finally {
           inFlightRevisions.delete(eventId);
@@ -397,7 +422,7 @@ export function createEventRouter({
 
       if (syncMode) {
         await runRevision();
-        const updated = await store.getEvent(event.id);
+        const updated = await store.getEvent(event.id, userId);
         return res.json({ event: updated });
       }
 
@@ -413,8 +438,9 @@ export function createEventRouter({
   // Select Option A, Option B, or recompute alternative schedule and re-run deterministic verification
   router.post('/events/:id/schedule/select', async (req, res, next) => {
     try {
+      const userId = resolveAccountId(req);
       const eventId = assertValidEventId(req.params.id);
-      const event = await store.getEvent(eventId);
+      const event = await store.getEvent(eventId, userId);
       if (!event) {
         return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
       }
@@ -452,12 +478,16 @@ export function createEventRouter({
         revisionHistory: event.revisionCycles
       });
 
-      const updated = await store.updateEvent(event.id, (prev) => ({
-        ...prev,
-        scheduleOptions: nextScheduleOptions,
-        selectedScheduleOption: selectedOption,
-        verification
-      }));
+      const updated = await store.updateEvent(
+        event.id,
+        (prev) => ({
+          ...prev,
+          scheduleOptions: nextScheduleOptions,
+          selectedScheduleOption: selectedOption,
+          verification
+        }),
+        userId
+      );
 
       res.json({ event: updated });
     } catch (err) {
@@ -468,14 +498,17 @@ export function createEventRouter({
   // Manage smart checklist (add, toggle, update, delete)
   router.post('/events/:id/checklist', async (req, res, next) => {
     try {
+      const userId = resolveAccountId(req);
       const eventId = assertValidEventId(req.params.id);
-      const event = await store.getEvent(eventId);
+      const event = await store.getEvent(eventId, userId);
       if (!event) {
         return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
       }
 
       const payload = checklistActionSchema.parse(req.body);
-      const updated = await store.updateEvent(event.id, (prev) => {
+      const updated = await store.updateEvent(
+        event.id,
+        (prev) => {
         const list = [...(prev.checklist || [])];
 
         if (payload.action === 'add') {
@@ -512,7 +545,9 @@ export function createEventRouter({
         }
 
         return { ...prev, checklist: list };
-      });
+      },
+      userId
+      );
 
       const completed = updated.checklist.filter((t) => t.completed).length;
       res.json({

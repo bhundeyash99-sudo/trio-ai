@@ -55,11 +55,12 @@ async function seedFromLocalFilesIfEmpty(client) {
       for (const rec of records) {
         if (!rec?.id) continue;
         await client.query(
-          `INSERT INTO trio_events (id, data, created_at, updated_at)
-           VALUES ($1, $2::jsonb, $3::timestamptz, $4::timestamptz)
+          `INSERT INTO trio_events (id, user_id, data, created_at, updated_at)
+           VALUES ($1, $2, $3::jsonb, $4::timestamptz, $5::timestamptz)
            ON CONFLICT (id) DO NOTHING`,
           [
             rec.id,
+            rec.userId || null,
             JSON.stringify(rec),
             rec.createdAt || new Date().toISOString(),
             rec.updatedAt || rec.createdAt || new Date().toISOString()
@@ -109,12 +110,19 @@ export async function initDatabase() {
         await client.query(`
           CREATE TABLE IF NOT EXISTS trio_events (
             id TEXT PRIMARY KEY,
+            user_id TEXT,
             data JSONB NOT NULL,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
           );
+          ALTER TABLE trio_events ADD COLUMN IF NOT EXISTS user_id TEXT;
+          UPDATE trio_events
+            SET user_id = data->>'userId'
+            WHERE user_id IS NULL AND data ? 'userId';
           CREATE INDEX IF NOT EXISTS idx_trio_events_created_at
             ON trio_events (created_at DESC);
+          CREATE INDEX IF NOT EXISTS idx_trio_events_user_created
+            ON trio_events (user_id, created_at DESC);
 
           CREATE TABLE IF NOT EXISTS trio_ai_config (
             config_key TEXT PRIMARY KEY,

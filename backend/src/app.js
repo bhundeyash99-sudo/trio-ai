@@ -9,7 +9,9 @@ import {
   generalApiLimiter,
   statusReadLimiter
 } from './middleware/rateLimiter.js';
+import { createRequireAuth } from './middleware/authMiddleware.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { verifyFirebaseIdToken } from './config/firebaseAdmin.js';
 import { createHealthRouter } from './routes/healthRoutes.js';
 import { createEventRouter } from './routes/eventRoutes.js';
 import { createAiConfigRouter } from './routes/aiConfigRoutes.js';
@@ -21,6 +23,7 @@ export function createApp({
   llmGenerate = generateStructuredAgentResponse,
   keyManager = defaultKeyManager,
   testKeyFn = testGeminiApiKey,
+  verifyIdToken = verifyFirebaseIdToken,
   requireLiveKey = true,
   enableRateLimit = true,
   serveFrontend = env.serveFrontend,
@@ -86,12 +89,13 @@ export function createApp({
   }
 
   // Root and /api health checks for Railway & load balancers
-  const healthRouter = createHealthRouter({ keyManager });
+  const healthRouter = createHealthRouter();
   app.use('/', healthRouter);
   app.use('/api', healthRouter);
 
-  app.use('/api', createAiConfigRouter({ keyManager, testKeyFn }));
-  app.use('/api', createEventRouter({ store, llmGenerate, requireLiveKey, keyManager }));
+  const requireAuth = createRequireAuth({ verifyIdToken });
+  app.use('/api', requireAuth, createAiConfigRouter({ keyManager, testKeyFn }));
+  app.use('/api', requireAuth, createEventRouter({ store, llmGenerate, requireLiveKey, keyManager }));
 
   // Serve built React frontend in combined Railway deployment when dist exists
   const indexHtmlPath = path.join(frontendDistDir, 'index.html');

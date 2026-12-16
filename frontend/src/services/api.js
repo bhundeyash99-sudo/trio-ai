@@ -14,6 +14,7 @@ const API_BASE = resolveApiBase();
 const inFlightGets = new Map();
 const getCache = new Map();
 const DEFAULT_GET_CACHE_TTL_MS = 1000;
+let authTokenProvider = null;
 
 function invalidateEventCache(pathPrefix = '/events') {
   for (const key of getCache.keys()) {
@@ -58,10 +59,19 @@ async function executeFetch(path, options = {}) {
   }
 
   try {
+    let authHeader = {};
+    if (authTokenProvider && !customHeaders?.Authorization && !customHeaders?.authorization) {
+      const token = await authTokenProvider();
+      if (token) {
+        authHeader = { Authorization: `Bearer ${token}` };
+      }
+    }
+
     const res = await fetch(`${API_BASE}${path}`, {
       ...restOptions,
       headers: {
         'Content-Type': 'application/json',
+        ...authHeader,
         ...(customHeaders || {})
       },
       signal: controller.signal
@@ -142,7 +152,13 @@ async function request(path, options = {}) {
 }
 
 export const api = {
-  clearCache: () => getCache.clear(),
+  setAuthTokenProvider: (provider) => {
+    authTokenProvider = typeof provider === 'function' ? provider : null;
+  },
+  clearCache: () => {
+    getCache.clear();
+    inFlightGets.clear();
+  },
   getHealth: (opts) => request('/health', opts),
   getAiStatus: (opts) => request('/ai/status', { bypassCache: true, ...opts }),
   testAiConnection: (apiKey, model) =>

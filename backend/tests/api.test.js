@@ -19,6 +19,11 @@ async function startTestServer(options = {}) {
     store,
     keyManager,
     enableRateLimit: false,
+    verifyIdToken: async (token) => ({
+      uid: token || 'test-user-a',
+      email: 'test@example.com',
+      email_verified: true
+    }),
     ...options
   });
   const server = await new Promise((resolve) => {
@@ -26,8 +31,17 @@ async function startTestServer(options = {}) {
   });
   const port = server.address().port;
   const baseUrl = `http://127.0.0.1:${port}/api`;
+  const authFetch = (url, init = {}) =>
+    fetch(url, {
+      ...init,
+      headers: {
+        Authorization: 'Bearer test-user-a',
+        ...(init.headers || {})
+      }
+    });
   return {
     baseUrl,
+    authFetch,
     close: async () => {
       await new Promise((resolve) => server.close(resolve));
       await fs.rm(tmpDir, { recursive: true, force: true });
@@ -36,9 +50,9 @@ async function startTestServer(options = {}) {
 }
 
 test('API returns 503 when Gemini API key is missing for live generation', async () => {
-  const { baseUrl, close } = await startTestServer({ requireLiveKey: true });
+  const { baseUrl, authFetch, close } = await startTestServer({ requireLiveKey: true });
   try {
-    const res = await fetch(`${baseUrl}/events/generate`, {
+    const res = await authFetch(`${baseUrl}/events/generate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -251,13 +265,13 @@ test('Full multi-agent orchestration, revision resolution, schedule selection, a
     };
   };
 
-  const { baseUrl, close } = await startTestServer({
+  const { baseUrl, authFetch, close } = await startTestServer({
     llmGenerate: stubLlm,
     requireLiveKey: false
   });
 
   try {
-    const genRes = await fetch(`${baseUrl}/events/generate`, {
+    const genRes = await authFetch(`${baseUrl}/events/generate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -292,7 +306,7 @@ test('Full multi-agent orchestration, revision resolution, schedule selection, a
     assert.equal(event.verification.verificationStatus, 'VERIFIED');
 
     // Select Option B and verify re-validation
-    const selRes = await fetch(`${baseUrl}/events/${eventId}/schedule/select`, {
+    const selRes = await authFetch(`${baseUrl}/events/${eventId}/schedule/select`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ option: 'OPTION_B' })
@@ -302,7 +316,7 @@ test('Full multi-agent orchestration, revision resolution, schedule selection, a
     assert.equal(selBody.event.selectedScheduleOption, 'OPTION_B');
 
     // Checklist CRUD: add + toggle
-    const addRes = await fetch(`${baseUrl}/events/${eventId}/checklist`, {
+    const addRes = await authFetch(`${baseUrl}/events/${eventId}/checklist`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -317,7 +331,7 @@ test('Full multi-agent orchestration, revision resolution, schedule selection, a
     const addBody = await addRes.json();
     assert.equal(addBody.checklist.length, 2);
 
-    const toggleRes = await fetch(`${baseUrl}/events/${eventId}/checklist`, {
+    const toggleRes = await authFetch(`${baseUrl}/events/${eventId}/checklist`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -341,7 +355,7 @@ test('Root /health endpoint and SPA static fallback work in combined deployment 
     'utf-8'
   );
 
-  const { baseUrl, close } = await startTestServer({
+  const { baseUrl, authFetch, close } = await startTestServer({
     serveFrontend: true,
     frontendDistDir: distTmp
   });
@@ -358,7 +372,7 @@ test('Root /health endpoint and SPA static fallback work in combined deployment 
     const html = await spaRes.text();
     assert.ok(html.includes('TRIO_SPA_OK'));
 
-    const missingApiRes = await fetch(`${baseUrl}/non-existent-endpoint`);
+    const missingApiRes = await authFetch(`${baseUrl}/non-existent-endpoint`);
     assert.equal(missingApiRes.status, 404);
   } finally {
     await close();
@@ -425,13 +439,13 @@ test('API validates event IDs, prevents concurrent revisions (409), preserves pa
   const srv1 = await startTestServer({ llmGenerate: workhorseFailLlm, requireLiveKey: false });
   try {
     // Malformed event ID -> 400
-    const badIdRes = await fetch(`${srv1.baseUrl}/events/bad!id%20here`);
+    const badIdRes = await srv1.authFetch(`${srv1.baseUrl}/events/bad!id%20here`);
     assert.equal(badIdRes.status, 400);
     const badIdBody = await badIdRes.json();
     assert.equal(badIdBody.code, 'VALIDATION_ERROR');
 
     // Trigger Workhorse failure -> returns redacted error & preserves partial Mastermind state in store
-    const failGenRes = await fetch(`${srv1.baseUrl}/events/generate`, {
+    const failGenRes = await srv1.authFetch(`${srv1.baseUrl}/events/generate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(basePayload)
@@ -440,11 +454,11 @@ test('API validates event IDs, prevents concurrent revisions (409), preserves pa
     const failErrBody = await failGenRes.json();
     assert.equal(JSON.stringify(failErrBody).includes(leakedKey), false);
 
-    const listRes = await fetch(`${srv1.baseUrl}/events`);
+    const listRes = await srv1.authFetch(`${srv1.baseUrl}/events`);
     assert.equal(listRes.status, 200);
     const listBody = await listRes.json();
     const failedId = listBody.events[0].id;
-    const detailRes = await fetch(`${srv1.baseUrl}/events/${failedId}`);
+    const detailRes = await srv1.authFetch(`${srv1.baseUrl}/events/${failedId}`);
     assert.equal(detailRes.status, 200);
     const { event: failedEvent } = await detailRes.json();
     assert.equal(failedEvent.pipelineStatus, 'failed');
@@ -558,7 +572,7 @@ test('API validates event IDs, prevents concurrent revisions (409), preserves pa
 
   const srv2 = await startTestServer({ llmGenerate: persistentCritLlm, requireLiveKey: false });
   try {
-    const capRes = await fetch(`${srv2.baseUrl}/events/generate`, {
+    const capRes = await srv2.authFetch(`${srv2.baseUrl}/events/generate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(basePayload)
@@ -574,7 +588,7 @@ test('API validates event IDs, prevents concurrent revisions (409), preserves pa
 
     // Concurrent revision guard -> second request while first is held returns 409
     holdSecondRevision = true;
-    const rev1Promise = fetch(`${srv2.baseUrl}/events/${eventId}/revise`, {
+    const rev1Promise = srv2.authFetch(`${srv2.baseUrl}/events/${eventId}/revise`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -586,7 +600,7 @@ test('API validates event IDs, prevents concurrent revisions (409), preserves pa
     while (!releaseHold) {
       await new Promise((r) => setTimeout(r, 15));
     }
-    const rev2Res = await fetch(`${srv2.baseUrl}/events/${eventId}/revise`, {
+    const rev2Res = await srv2.authFetch(`${srv2.baseUrl}/events/${eventId}/revise`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ instructions: 'Conflicting revision' })
@@ -602,7 +616,7 @@ test('API validates event IDs, prevents concurrent revisions (409), preserves pa
 
     let revisedEvent = null;
     for (let attempt = 0; attempt < 40; attempt++) {
-      const pollRes = await fetch(`${srv2.baseUrl}/events/${eventId}`);
+      const pollRes = await srv2.authFetch(`${srv2.baseUrl}/events/${eventId}`);
       const pollBody = await pollRes.json();
       if (pollBody.event.pipelineStatus !== 'running') {
         revisedEvent = pollBody.event;

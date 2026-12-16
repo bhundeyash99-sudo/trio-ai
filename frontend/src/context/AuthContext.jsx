@@ -3,6 +3,7 @@ import React, {
     createContext,
     useContext,
     useEffect,
+    useRef,
     useState
 } from 'react';
 
@@ -21,20 +22,35 @@ import {
 } from 'firebase/auth';
 
 import { auth, googleProvider } from '../firebase/firebase.js';
+import { api } from '../services/api.js';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const previousUidRef = useRef(null);
 
     useEffect(() => {
+        api.setAuthTokenProvider(async () => {
+            if (!auth.currentUser) return null;
+            return auth.currentUser.getIdToken();
+        });
+
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            const nextUid = currentUser?.uid || null;
+            if (previousUidRef.current !== nextUid) {
+                api.clearCache();
+                previousUidRef.current = nextUid;
+            }
             setUser(currentUser);
             setLoading(false);
         });
 
-        return unsubscribe;
+        return () => {
+            unsubscribe();
+            api.setAuthTokenProvider(null);
+        };
     }, []);
 
     const signup = async (name, email, password) => {
@@ -73,6 +89,7 @@ export function AuthProvider({ children }) {
     };
 
     const logout = async () => {
+        api.clearCache();
         await signOut(auth);
     };
 

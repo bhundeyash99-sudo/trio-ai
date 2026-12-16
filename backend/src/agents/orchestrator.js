@@ -80,9 +80,21 @@ export async function executeTrioOrchestration({
   userRevisionInstructions = null,
   onProgress = async () => {},
   llmGenerate = generateStructuredAgentResponse,
-  userId = 'default',
+  userId,
   keyManager = undefined
 }) {
+  if (!userId || typeof userId !== 'string' || !userId.trim() || userId === 'default') {
+    const authErr = new Error('Authenticated userId is required for AI orchestration.');
+    authErr.code = 'ORCHESTRATION_UNAUTHORIZED';
+    authErr.statusCode = 401;
+    throw authErr;
+  }
+  if (existingState?.userId && existingState.userId !== userId) {
+    const ownerErr = new Error('Cross-user orchestration context mismatch rejected.');
+    ownerErr.code = 'FORBIDDEN';
+    ownerErr.statusCode = 403;
+    throw ownerErr;
+  }
   const manager = keyManager || defaultKeyManager;
   const modelPrefs = await manager.getModelPreferences(userId);
   const buildFallbacks = (primary) => {

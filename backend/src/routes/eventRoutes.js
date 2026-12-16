@@ -13,7 +13,7 @@ import { keyManager as defaultKeyManager } from '../services/keyManager.js';
 import { resolveAccountId } from './aiConfigRoutes.js';
 
 const EVENT_ID_PATTERN = /^[a-zA-Z0-9_-]{4,80}$/;
-const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype', 'userId', 'user_id']);
 
 const checklistActionSchema = z.discriminatedUnion('action', [
   z.object({
@@ -142,17 +142,16 @@ function summarizeEvent(ev) {
   };
 }
 
-async function ensureGeminiKeyAvailable(res, { requireLiveKey, llmGenerate, keyManager, userId }) {
-  if (!requireLiveKey || llmGenerate !== generateStructuredAgentResponse) {
+async function ensureGeminiKeyAvailable(res, { requireLiveKey, keyManager, userId }) {
+  if (!requireLiveKey) {
     return true;
   }
   const active = await keyManager.getActiveApiKey(userId);
   if (active.apiKey) return true;
 
   res.status(503).json({
-    error:
-      'No Gemini API key is configured. Connect your Gemini API key in Settings or the setup screen before running TRIO AI agents.',
-    code: 'MISSING_GEMINI_API_KEY'
+    error: 'Please add your personal Gemini API key in AI Settings to use TRIO AI.',
+    code: 'GEMINI_API_KEY_NOT_CONFIGURED'
   });
   return false;
 }
@@ -211,14 +210,26 @@ export function createEventRouter({
       }
 
       const eventId = uuidv4();
+      const jobId = uuidv4();
       const now = new Date().toISOString();
       const initialRecord = buildInitialEventRecord(eventId, normalizedInput, now, userId);
 
       await store.saveEvent(initialRecord);
+      await store.createPipelineJob({
+        id: jobId,
+        eventId,
+        userId,
+        jobType: 'generate',
+        idempotencyKey
+      });
       inFlightHashes.set(idempotencyKey, eventId);
 
       const runPipeline = async () => {
         try {
+          const verifiedJob = await store.getPipelineJob(jobId, userId);
+          if (!verifiedJob || verifiedJob.userId !== userId || verifiedJob.eventId !== eventId) {
+            throw createHttpError('Job ownership verification failed.', 403, 'FORBIDDEN');
+          }
           await executeTrioOrchestration({
             normalizedInput,
             llmGenerate,
@@ -235,6 +246,10 @@ export function createEventRouter({
               );
             }
           });
+          await store.updatePipelineJob(jobId, userId, {
+            currentStage: 'completed',
+            status: 'completed'
+          });
         } catch (err) {
           await store.updateEvent(
             eventId,
@@ -248,6 +263,11 @@ export function createEventRouter({
             }),
             userId
           );
+          await store.updatePipelineJob(jobId, userId, {
+            currentStage: 'failed',
+            status: 'failed',
+            lastError: { message: err.message, code: err.code || 'PIPELINE_FAILED' }
+          });
           if (syncMode) throw err;
         } finally {
           inFlightHashes.delete(idempotencyKey);
@@ -331,12 +351,59 @@ export function createEventRouter({
     }
   });
 
+  // Get tasks/checklist isolated to authenticated owner
+  router.get('/events/:id/checklist', async (req, res, next) => {
+    try {
+      const userId = resolveAccountId(req);
+      const eventId = assertValidEventId(req.params.id);
+      const event = await store.getEvent(eventId, userId);
+      if (!event) {
+        return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
+      }
+      const checklist = event.checklist || [];
+      const completed = checklist.filter((t) => t.completed).length;
+      res.json({
+        eventId: event.id,
+        checklist,
+        progress: {
+          completed,
+          total: checklist.length,
+          percentage: checklist.length > 0 ? Math.round((completed / checklist.length) * 100) : 0
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Get budget & deterministic financial analysis isolated to authenticated owner
+  router.get('/events/:id/budget', async (req, res, next) => {
+    try {
+      const userId = resolveAccountId(req);
+      const eventId = assertValidEventId(req.params.id);
+      const event = await store.getEvent(eventId, userId);
+      if (!event) {
+        return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
+      }
+      res.json({
+        eventId: event.id,
+        totalBudget: event.input?.totalBudget ?? null,
+        currency: event.input?.currency || 'INR',
+        budgetAllocation: event.workhorseOutput?.budgetAllocation || [],
+        budgetAnalysis: event.verification?.budgetAnalysis || null
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   // Revise plan (optionally updating restrictions, budget, or instructions)
   router.post('/events/:id/revise', aiGenerationLimiter, async (req, res, next) => {
-    let lockedEventId = null;
+    let lockedRevisionKey = null;
     try {
       const eventId = assertValidEventId(req.params.id);
       const userId = resolveAccountId(req);
+      const revisionLockKey = `${userId}:${eventId}`;
       const hasKey = await ensureGeminiKeyAvailable(res, {
         requireLiveKey,
         llmGenerate,
@@ -349,7 +416,7 @@ export function createEventRouter({
       if (!event) {
         return res.status(404).json({ error: 'Event not found', code: 'EVENT_NOT_FOUND' });
       }
-      if (event.pipelineStatus === 'running' || inFlightRevisions.has(eventId)) {
+      if (event.pipelineStatus === 'running' || inFlightRevisions.has(revisionLockKey)) {
         return res.status(409).json({
           error: 'An agent pipeline is already running for this event.',
           code: 'PIPELINE_ALREADY_RUNNING'
@@ -369,9 +436,10 @@ export function createEventRouter({
           merged.eventType !== event.input.eventType;
       }
 
-      inFlightRevisions.add(eventId);
-      lockedEventId = eventId;
+      inFlightRevisions.add(revisionLockKey);
+      lockedRevisionKey = revisionLockKey;
 
+      const jobId = uuidv4();
       await store.updateEvent(
         event.id,
         (prev) => ({
@@ -382,10 +450,22 @@ export function createEventRouter({
         }),
         userId
       );
+      await store.createPipelineJob({
+        id: jobId,
+        eventId: event.id,
+        userId,
+        jobType: 'revise',
+        instructions: instructions || 'Re-evaluate and optimize schedule and budget.',
+        forceMastermindRerun
+      });
 
       const syncMode = Boolean(req.body?.sync || req.query?.sync === 'true');
       const runRevision = async () => {
         try {
+          const verifiedJob = await store.getPipelineJob(jobId, userId);
+          if (!verifiedJob || verifiedJob.userId !== userId || verifiedJob.eventId !== event.id) {
+            throw createHttpError('Revision job ownership verification failed.', 403, 'FORBIDDEN');
+          }
           await executeTrioOrchestration({
             normalizedInput: nextInput,
             existingState: forceMastermindRerun ? null : event,
@@ -404,6 +484,10 @@ export function createEventRouter({
               );
             }
           });
+          await store.updatePipelineJob(jobId, userId, {
+            currentStage: 'completed',
+            status: 'completed'
+          });
         } catch (err) {
           await store.updateEvent(
             event.id,
@@ -414,9 +498,14 @@ export function createEventRouter({
             }),
             userId
           );
+          await store.updatePipelineJob(jobId, userId, {
+            currentStage: 'failed',
+            status: 'failed',
+            lastError: { message: err.message, code: err.code || 'REVISION_FAILED' }
+          });
           if (syncMode) throw err;
         } finally {
-          inFlightRevisions.delete(eventId);
+          inFlightRevisions.delete(revisionLockKey);
         }
       };
 
@@ -426,11 +515,11 @@ export function createEventRouter({
         return res.json({ event: updated });
       }
 
-      lockedEventId = null; // Async runner owns cleanup in finally
+      lockedRevisionKey = null; // Async runner owns cleanup in finally
       void runRevision();
-      return res.status(202).json({ eventId: event.id, status: 'running' });
+      return res.status(202).json({ eventId: event.id, jobId, status: 'running' });
     } catch (err) {
-      if (lockedEventId) inFlightRevisions.delete(lockedEventId);
+      if (lockedRevisionKey) inFlightRevisions.delete(lockedRevisionKey);
       next(err);
     }
   });

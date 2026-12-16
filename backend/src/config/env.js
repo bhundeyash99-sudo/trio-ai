@@ -37,7 +37,6 @@ export const env = {
   frontendDistPath: path.resolve(__dirname, '../../../frontend/dist'),
   databaseUrl: process.env.DATABASE_URL?.trim() || '',
   pgSslMode: process.env.PGSSLMODE?.trim() || '',
-  geminiApiKey: process.env.GEMINI_API_KEY?.trim() || '',
   geminiModel: process.env.GEMINI_MODEL?.trim() || 'gemini-4-hydrogen',
   defaultAgentModels: {
     mastermind: process.env.MASTERMIND_MODEL?.trim() || 'gemini-4-hydrogen',
@@ -61,8 +60,4 @@ export function isValidKeyShape(key) {
       key.trim().length >= 16 &&
       key.trim() !== 'your_gemini_api_key_here'
   );
-}
-
-export function isGeminiEnvConfigured() {
-  return isValidKeyShape(env.geminiApiKey);
 }

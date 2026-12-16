@@ -248,22 +248,23 @@ test('classifyGeminiError redacts keys and classifies quota/network/invalid erro
   assert.equal(testRes.message.includes(key), false);
 });
 
-async function makeTestKeyManager(rawKey = 'AIzaSyTestStructuredAgentKey1234567890') {
+async function makeTestKeyManager(rawKey = 'AIzaSyTestStructuredAgentKey1234567890', userId = 'unit-test-uid') {
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'trio-gemini-unit-'));
   const manager = new KeyManager({
     keysFilePath: path.join(tmpDir, 'ai-keys.json'),
     masterKeyPath: path.join(tmpDir, '.master.key'),
     encryptionSecret: 'unit-test-encryption-secret-32-chars'
   });
-  await manager.saveUserKey('default', rawKey);
+  await manager.saveUserKey(userId, rawKey);
   return {
+    userId,
     manager,
     cleanup: () => fs.rm(tmpDir, { recursive: true, force: true })
   };
 }
 
 test('generateStructuredAgentResponse retries malformed JSON and Zod schema errors before succeeding', async () => {
-  const { manager, cleanup } = await makeTestKeyManager();
+  const { manager, userId, cleanup } = await makeTestKeyManager();
   const sampleSchema = z.object({ title: z.string(), count: z.number().int().positive() });
 
   try {
@@ -275,6 +276,7 @@ test('generateStructuredAgentResponse retries malformed JSON and Zod schema erro
       userPrompt: 'Plan JSON',
       zodSchema: sampleSchema,
       model: 'gemini-3.8-flash',
+      userId,
       manager,
       clientFactory: () => ({
         models: {
@@ -299,6 +301,7 @@ test('generateStructuredAgentResponse retries malformed JSON and Zod schema erro
       userPrompt: 'Initial prompt',
       zodSchema: sampleSchema,
       model: 'gemini-3.8-flash',
+      userId,
       manager,
       clientFactory: () => ({
         models: {
@@ -321,7 +324,7 @@ test('generateStructuredAgentResponse retries malformed JSON and Zod schema erro
 
 test('generateStructuredAgentResponse handles 503 fallback, immediate invalid-key abort, and timeout without key leaks', async () => {
   const rawKey = 'AIzaSySecretKeyNeverLeakInErrors123456';
-  const { manager, cleanup } = await makeTestKeyManager(rawKey);
+  const { manager, userId, cleanup } = await makeTestKeyManager(rawKey);
   const sampleSchema = z.object({ ok: z.boolean() });
 
   try {
@@ -334,6 +337,7 @@ test('generateStructuredAgentResponse handles 503 fallback, immediate invalid-ke
       zodSchema: sampleSchema,
       model: 'gemini-3.8-flash',
       fallbackModels: ['gemini-3.5-flash-lite'],
+      userId,
       manager,
       clientFactory: () => ({
         models: {
@@ -364,6 +368,7 @@ test('generateStructuredAgentResponse handles 503 fallback, immediate invalid-ke
           zodSchema: sampleSchema,
           model: 'gemini-4-hydrogen',
           fallbackModels: ['gemini-3.8-flash'],
+          userId,
           manager,
           clientFactory: () => ({
             models: {
@@ -394,6 +399,7 @@ test('generateStructuredAgentResponse handles 503 fallback, immediate invalid-ke
           zodSchema: sampleSchema,
           model: 'gemini-4-hydrogen',
           timeoutMsOverride: 30,
+          userId,
           manager,
           clientFactory: () => ({
             models: {

@@ -69,6 +69,7 @@ export function AuthProvider({ children }) {
         });
 
         await sendEmailVerification(credential.user);
+        await credential.user.getIdToken(true);
 
         return credential.user;
     };

@@ -117,6 +117,10 @@ export function EventWorkspacePage() {
   };
 
   const handleRevise = async (payload) => {
+    if (!aiStatus.configured) {
+      setError('Please add your personal Gemini API key in AI Settings to use TRIO AI.');
+      return;
+    }
     try {
       setRevising(true);
       setError('');
@@ -124,7 +128,11 @@ export function EventWorkspacePage() {
       await api.reviseEvent(id, payload);
       await loadEvent();
     } catch (err) {
-      setError(err.message);
+      setError(
+        err.code === 'GEMINI_API_KEY_NOT_CONFIGURED'
+          ? 'Please add your personal Gemini API key in AI Settings to use TRIO AI.'
+          : err.message
+      );
     } finally {
       setRevising(false);
     }

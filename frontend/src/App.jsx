@@ -21,19 +21,21 @@ function AuthenticatedWorkspace() {
   const { user } = useAuth();
   return (
     <ProtectedRoute>
-      <ConnectGeminiModal />
-      <AppShell key={user?.uid || 'anon'}>
-        <Routes>
-          <Route path="/" element={<OverviewPage />} />
-          <Route path="/create" element={<CreateEventPage />} />
-          <Route path="/events" element={<MyEventsPage />} />
-          <Route path="/events/:id" element={<EventWorkspacePage />} />
-          <Route path="/logs" element={<AgentActivityPage />} />
-          <Route path="/agents" element={<Navigate to="/logs" replace />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </AppShell>
+      <EventThemeProvider key={user?.uid || 'anon'}>
+        <ConnectGeminiModal />
+        <AppShell key={user?.uid || 'anon'}>
+          <Routes>
+            <Route path="/" element={<OverviewPage />} />
+            <Route path="/create" element={<CreateEventPage />} />
+            <Route path="/events" element={<MyEventsPage />} />
+            <Route path="/events/:id" element={<EventWorkspacePage />} />
+            <Route path="/logs" element={<AgentActivityPage />} />
+            <Route path="/agents" element={<Navigate to="/logs" replace />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </AppShell>
+      </EventThemeProvider>
     </ProtectedRoute>
   );
 }
@@ -43,8 +45,7 @@ export function App() {
     <ThemeModeProvider>
       <AuthProvider>
         <AiConfigProvider>
-          <EventThemeProvider>
-            <BrowserRouter>
+          <BrowserRouter>
               <Routes>
                 <Route
                   path="/login"
@@ -73,7 +74,6 @@ export function App() {
                 <Route path="/*" element={<AuthenticatedWorkspace />} />
               </Routes>
             </BrowserRouter>
-          </EventThemeProvider>
         </AiConfigProvider>
       </AuthProvider>
     </ThemeModeProvider>

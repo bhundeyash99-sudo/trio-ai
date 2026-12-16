@@ -162,7 +162,7 @@ export function SettingsPage() {
   const handleRemoveKey = async () => {
     if (
       !window.confirm(
-        'Remove your saved Gemini API key from server storage? AI generation will be disabled unless GEMINI_API_KEY is set in backend environment variables.'
+        'Remove your personal Gemini API key from encrypted server storage? Mastermind, Workhorse, and Devil\'s Advocate will remain disabled until you add your own key.'
       )
     ) {
       return;
@@ -273,10 +273,8 @@ export function SettingsPage() {
             <div className="text-slate-500 dark:text-slate-400">Credential Source</div>
             <div className="mt-1 font-medium text-slate-800 dark:text-slate-200">
               {aiStatus.source === 'user'
-                ? 'Encrypted Server Storage'
-                : aiStatus.source === 'environment'
-                  ? 'Backend Environment (.env)'
-                  : 'Not configured'}
+                ? 'Personal Encrypted Storage (BYOK)'
+                : 'Not configured'}
             </div>
           </div>
           <div>
@@ -284,6 +282,13 @@ export function SettingsPage() {
             <div className="mt-1 font-mono font-medium text-cyan-700 dark:text-cyan-300">{aiStatus.model}</div>
           </div>
         </div>
+
+        {!aiStatus.configured && (
+          <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <span>Please add your personal Gemini API key in AI Settings to use TRIO AI.</span>
+          </div>
+        )}
 
         {aiStatus.lastError && (
           <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
@@ -552,15 +557,14 @@ export function SettingsPage() {
 
       <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 text-xs text-slate-700 dark:border-slate-800/80 dark:bg-[#101727] dark:text-slate-300">
         <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-          Alternative: Configure via Backend Environment Variables
+          Bring Your Own Key (BYOK) Isolation Policy
         </h3>
         <p className="text-slate-600 dark:text-slate-400">
-          For single-user self-hosting, you may alternatively set <code className="rounded bg-slate-100 px-1 py-0.5 text-slate-800 dark:bg-[#0b111d] dark:text-slate-200">GEMINI_API_KEY</code> in <code className="rounded bg-slate-100 px-1 py-0.5 text-slate-800 dark:bg-[#0b111d] dark:text-slate-200">backend/.env</code>:
+          TRIO AI enforces strict per-user key isolation. Every Firebase user must save their own personal Gemini API key above; no global or shared environment key is used across user accounts. Backend configuration (<code className="rounded bg-slate-100 px-1 py-0.5 text-slate-800 dark:bg-[#0b111d] dark:text-slate-200">backend/.env</code>) only controls server encryption & default models:
         </p>
         <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 p-3 font-mono text-[11px] text-cyan-300 dark:border-slate-800 dark:bg-[#0b111d]">
 {`PORT=5000
 FRONTEND_URL=http://localhost:5173
-GEMINI_API_KEY=your_gemini_api_key
 GEMINI_MODEL=gemini-4-hydrogen
 MASTERMIND_MODEL=gemini-4-hydrogen
 WORKHORSE_MODEL=gemini-4-hydrogen

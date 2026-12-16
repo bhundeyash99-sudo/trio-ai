@@ -181,6 +181,45 @@ test('api client deduplicates concurrent GETs, invalidates cache on POST, parses
       () => abortedPromise,
       (err) => err.name === 'AbortError'
     );
+
+    // 4. Account switch / clearCache aborts in-flight requests from prior user epoch without polluting cache
+    api.clearCache();
+    let epochFetchCount = 0;
+    let releaseFirstFetch;
+    const firstFetchGate = new Promise((resolve) => {
+      releaseFirstFetch = resolve;
+    });
+
+    globalThis.fetch = async (url, init = {}) => {
+      epochFetchCount++;
+      const callNum = epochFetchCount;
+      if (callNum === 1) {
+        await firstFetchGate;
+        return new Response(JSON.stringify({ events: [{ id: 'user-a-event' }] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+      return new Response(JSON.stringify({ events: [{ id: 'user-b-event' }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    };
+
+    const userAReq = api.listEvents();
+    // Account switch occurs before User A's response returns
+    api.clearCache();
+    releaseFirstFetch();
+
+    await assert.rejects(
+      () => userAReq,
+      (err) => err.name === 'AbortError'
+    );
+
+    // User B fetches fresh events cleanly and never receives User A's cached list
+    const userBRes = await api.listEvents();
+    assert.deepEqual(userBRes.events, [{ id: 'user-b-event' }]);
+    assert.equal(epochFetchCount, 2);
   } finally {
     globalThis.fetch = originalFetch;
     api.clearCache();

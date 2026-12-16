@@ -6,6 +6,7 @@ import fs from 'node:fs/promises';
 import { createApp } from '../src/app.js';
 import { EventStore } from '../src/storage/eventStore.js';
 import { KeyManager, AI_CONNECTION_STATUS } from '../src/services/keyManager.js';
+import { executeTrioOrchestration } from '../src/agents/orchestrator.js';
 
 const TOKEN_TO_USER = {
   'token-user-a': { uid: 'firebase-uid-user-a', email: 'userA@gmail.com', email_verified: true },
@@ -236,13 +237,40 @@ test('Complete user-wise data isolation between User A and User B, including leg
   };
 
   try {
-    // 1. User A creates an event (even if body attempts to spoof userId, backend uses verified UID)
-    const createRes = await fetch(`${baseUrl}/events/generate`, {
+    // 1. Reject spoofed userId in request body or query params with HTTP 403
+    const spoofBodyRes = await fetch(`${baseUrl}/events/generate`, {
       method: 'POST',
       headers: headersA,
       body: JSON.stringify({
         sync: true,
         userId: 'firebase-uid-user-b',
+        input: {
+          eventName: 'Spoof Attempt',
+          eventType: 'Conference',
+          startDate: '2026-12-10',
+          guestCount: 80,
+          totalBudget: 50000,
+          currency: 'INR',
+          durationDays: 1,
+          schedulingMode: 'TRIO_OPTIMIZED',
+          earliestPermittedStart: '08:00',
+          latestPermittedFinish: '18:00'
+        }
+      })
+    });
+    assert.equal(spoofBodyRes.status, 403);
+
+    const spoofQueryRes = await fetch(`${baseUrl}/ai/status?user_id=firebase-uid-user-b`, {
+      headers: headersA
+    });
+    assert.equal(spoofQueryRes.status, 403);
+
+    // 1b. User A creates an event cleanly -> backend assigns verified UID
+    const createRes = await fetch(`${baseUrl}/events/generate`, {
+      method: 'POST',
+      headers: headersA,
+      body: JSON.stringify({
+        sync: true,
         input: {
           eventName: 'User A Private Summit',
           eventType: 'Conference',
@@ -262,24 +290,64 @@ test('Complete user-wise data isolation between User A and User B, including leg
     assert.equal(created.event.userId, 'firebase-uid-user-a');
     const eventAId = created.eventId;
 
-    // 2. User A sees only User A's event (not legacy unowned event)
+    // 2. User B also creates an independent event
+    const createBRes = await fetch(`${baseUrl}/events/generate`, {
+      method: 'POST',
+      headers: headersB,
+      body: JSON.stringify({
+        sync: true,
+        input: {
+          eventName: 'User B Private Hackathon',
+          eventType: 'Hackathon',
+          startDate: '2026-12-12',
+          guestCount: 60,
+          totalBudget: 40000,
+          currency: 'INR',
+          durationDays: 1,
+          schedulingMode: 'TRIO_OPTIMIZED',
+          earliestPermittedStart: '08:00',
+          latestPermittedFinish: '20:00'
+        }
+      })
+    });
+    assert.equal(createBRes.status, 200);
+    const createdB = await createBRes.json();
+    assert.equal(createdB.event.userId, 'firebase-uid-user-b');
+    const eventBId = createdB.eventId;
+
+    // 3. User A sees only User A's event; User B sees only User B's event (never legacy unowned)
     const listARes = await fetch(`${baseUrl}/events`, { headers: headersA });
     assert.equal(listARes.status, 200);
     const listABody = await listARes.json();
     assert.equal(listABody.events.length, 1);
     assert.equal(listABody.events[0].id, eventAId);
 
-    // 3. User B sees NO events (neither User A's nor legacy unowned)
     const listBRes = await fetch(`${baseUrl}/events`, { headers: headersB });
     assert.equal(listBRes.status, 200);
     const listBBody = await listBRes.json();
-    assert.equal(listBBody.events.length, 0);
+    assert.equal(listBBody.events.length, 1);
+    assert.equal(listBBody.events[0].id, eventBId);
 
-    // 4. Cross-user GET /events/:id and /events/:id/agents are rejected with 404
+    // 4. Cross-user GET /events/:id, /agents, /checklist (tasks), and /budget are rejected with 404
     const crossGet = await fetch(`${baseUrl}/events/${eventAId}`, { headers: headersB });
     assert.equal(crossGet.status, 404);
     const crossAgents = await fetch(`${baseUrl}/events/${eventAId}/agents`, { headers: headersB });
     assert.equal(crossAgents.status, 404);
+    const crossTasks = await fetch(`${baseUrl}/events/${eventAId}/checklist`, { headers: headersB });
+    assert.equal(crossTasks.status, 404);
+    const crossBudget = await fetch(`${baseUrl}/events/${eventAId}/budget`, { headers: headersB });
+    assert.equal(crossBudget.status, 404);
+
+    // Symmetric check: User A cannot access User B's tasks, budget, or AI results
+    assert.equal((await fetch(`${baseUrl}/events/${eventBId}/checklist`, { headers: headersA })).status, 404);
+    assert.equal((await fetch(`${baseUrl}/events/${eventBId}/budget`, { headers: headersA })).status, 404);
+    assert.equal((await fetch(`${baseUrl}/events/${eventBId}/agents`, { headers: headersA })).status, 404);
+
+    // Owner CAN access own /checklist and /budget endpoints
+    const ownTasks = await fetch(`${baseUrl}/events/${eventAId}/checklist`, { headers: headersA });
+    assert.equal(ownTasks.status, 200);
+    const ownBudget = await fetch(`${baseUrl}/events/${eventAId}/budget`, { headers: headersA });
+    assert.equal(ownBudget.status, 200);
 
     // 5. Cross-user update (revise, schedule/select, checklist) and delete are rejected with 404
     const crossRevise = await fetch(`${baseUrl}/events/${eventAId}/revise`, {
@@ -336,6 +404,28 @@ test('Complete user-wise data isolation between User A and User B, including leg
     const rawList = await store._ensureLoaded();
     assert.ok(rawList.events[legacyEvent.id]);
     assert.equal(rawList.events[legacyEvent.id].userId, undefined);
+
+    // 9. Pipeline job ownership & AI orchestration isolation
+    const jobs = Object.values(rawList.jobs || {});
+    assert.ok(jobs.length >= 2);
+    const jobOwnedByA = jobs.find((j) => j.eventId === eventAId);
+    assert.equal(jobOwnedByA.userId, 'firebase-uid-user-a');
+    assert.equal(await store.getPipelineJob(jobOwnedByA.id, 'firebase-uid-user-b'), null);
+    assert.ok(await store.getPipelineJob(jobOwnedByA.id, 'firebase-uid-user-a'));
+
+    await assert.rejects(
+      () => executeTrioOrchestration({ normalizedInput: {}, userId: '' }),
+      (err) => err.code === 'ORCHESTRATION_UNAUTHORIZED'
+    );
+    await assert.rejects(
+      () =>
+        executeTrioOrchestration({
+          normalizedInput: verifyABody.event.input,
+          existingState: verifyABody.event,
+          userId: 'firebase-uid-user-b'
+        }),
+      (err) => err.code === 'FORBIDDEN'
+    );
   } finally {
     await close();
   }

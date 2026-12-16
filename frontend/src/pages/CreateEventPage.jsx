@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, KeyRound, Loader2, Sparkles } from 'lucide-react';
 import { api } from '../services/api.js';
 import { useAiConfig } from '../context/AiConfigContext.jsx';
@@ -151,6 +151,10 @@ export function CreateEventPage() {
 
   const handleGenerate = async () => {
     setSubmitError('');
+    if (!aiStatus.configured) {
+      setSubmitError('Please add your personal Gemini API key in AI Settings to use TRIO AI.');
+      return;
+    }
     setSubmitting(true);
     try {
       const payload = {
@@ -177,7 +181,11 @@ export function CreateEventPage() {
       const detailsMsg = Array.isArray(err.details) && err.details.length > 0
         ? err.details.map((d) => (d.path ? `${d.path}: ${d.message}` : d.message)).join('; ')
         : '';
-      setSubmitError(detailsMsg || err.message || 'Failed to start TRIO AI generation.');
+      if (err.code === 'GEMINI_API_KEY_NOT_CONFIGURED') {
+        setSubmitError('Please add your personal Gemini API key in AI Settings to use TRIO AI.');
+      } else {
+        setSubmitError(detailsMsg || err.message || 'Failed to start TRIO AI generation.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -302,20 +310,26 @@ export function CreateEventPage() {
           ) : !aiStatus.configured ? (
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-xs text-amber-700 dark:text-amber-300">
-                Demo Mode: Connect a Gemini API key to enable AI generation.
+                Please add your personal Gemini API key in AI Settings to use TRIO AI.
               </span>
-              <button
-                type="button"
-                onClick={openSetupModal}
+              <Link
+                to="/settings"
                 className="inline-flex h-10 items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25"
               >
                 <KeyRound className="h-3.5 w-3.5" />
-                <span>Connect Gemini API Key</span>
+                <span>Open AI Settings</span>
+              </Link>
+              <button
+                type="button"
+                onClick={openSetupModal}
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 text-xs font-semibold text-indigo-800 transition hover:bg-indigo-100 dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-200 dark:hover:bg-indigo-500/25"
+              >
+                <span>Quick Connect</span>
               </button>
               <button
                 type="button"
                 disabled
-                title="Connect your Gemini API key to activate TRIO AI agents"
+                title="Please add your personal Gemini API key in AI Settings to use TRIO AI."
                 className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-5 text-xs font-semibold text-slate-400 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-500"
               >
                 <Sparkles className="h-4 w-4" />

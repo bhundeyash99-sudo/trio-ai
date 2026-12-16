@@ -8,16 +8,13 @@ async function startServer() {
   const app = createApp();
 
   const server = app.listen(env.port, env.host, async () => {
-    const status = await keyManager.getPublicStatus();
     const publicOrigin = env.railwayPublicDomain
       ? `https://${env.railwayPublicDomain}`
       : `http://${env.host}:${env.port}`;
 
     console.log(`TRIO AI Backend listening on ${publicOrigin} (port ${env.port})`);
     console.log(`Storage engine: ${dbInfo.mode}`);
-    console.log(
-      `Gemini API configured: ${status.configured ? `YES (${status.source})` : 'NO (connect via UI or set GEMINI_API_KEY)'}`
-    );
+    console.log('Gemini AI mode: strict BYOK (each authenticated user provides their own encrypted API key)');
   });
 
   let shuttingDown = false;

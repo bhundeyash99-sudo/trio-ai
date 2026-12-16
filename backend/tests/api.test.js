@@ -69,11 +69,8 @@ test('API returns 503 when Gemini API key is missing for live generation', async
       })
     });
     const body = await res.json();
-    // Only asserts 503 if GEMINI_API_KEY isn't exported in test shell
-    if (!process.env.GEMINI_API_KEY) {
-      assert.equal(res.status, 503);
-      assert.equal(body.code, 'MISSING_GEMINI_API_KEY');
-    }
+    assert.equal(res.status, 503);
+    assert.equal(body.code, 'GEMINI_API_KEY_NOT_CONFIGURED');
   } finally {
     await close();
   }

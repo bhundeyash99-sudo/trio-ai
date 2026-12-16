@@ -15,6 +15,7 @@ const inFlightGets = new Map();
 const getCache = new Map();
 const DEFAULT_GET_CACHE_TTL_MS = 1000;
 let authTokenProvider = null;
+let cacheEpoch = 0;
 
 function invalidateEventCache(pathPrefix = '/events') {
   for (const key of getCache.keys()) {
@@ -117,11 +118,16 @@ async function executeFetch(path, options = {}) {
 
 async function request(path, options = {}) {
   const method = (options.method || 'GET').toUpperCase();
+  const requestEpoch = cacheEpoch;
 
   if (method !== 'GET') {
     if (path.startsWith('/events')) invalidateEventCache('/events');
     if (path.startsWith('/ai')) invalidateEventCache('/ai');
-    return executeFetch(path, options);
+    const result = await executeFetch(path, options);
+    if (requestEpoch !== cacheEpoch) {
+      throw new DOMException('Session changed during request', 'AbortError');
+    }
+    return result;
   }
 
   const ttl = options.cacheTtlMs ?? DEFAULT_GET_CACHE_TTL_MS;
@@ -138,6 +144,9 @@ async function request(path, options = {}) {
 
   const sharedPromise = executeFetch(path, { ...options, _shared: true })
     .then((data) => {
+      if (requestEpoch !== cacheEpoch) {
+        throw new DOMException('Session changed during request', 'AbortError');
+      }
       if (ttl > 0) {
         getCache.set(path, { ts: Date.now(), data });
       }
@@ -156,6 +165,7 @@ export const api = {
     authTokenProvider = typeof provider === 'function' ? provider : null;
   },
   clearCache: () => {
+    cacheEpoch += 1;
     getCache.clear();
     inFlightGets.clear();
   },

@@ -30,7 +30,7 @@ const updateModelsSchema = z.object({
 
 export function resolveAccountId(req) {
   const uid = req.user?.uid || req.user?.id;
-  if (!uid) {
+  if (!uid || uid === 'default') {
     const err = new Error('Authentication required.');
     err.statusCode = 401;
     err.code = 'UNAUTHORIZED';
@@ -82,8 +82,8 @@ export function createAiConfigRouter({
           return res.status(200).json({
             ok: false,
             status: 'not_configured',
-            code: 'NOT_CONFIGURED',
-            message: 'No Gemini API key is configured to test.'
+            code: 'GEMINI_API_KEY_NOT_CONFIGURED',
+            message: 'Please add your personal Gemini API key in AI Settings to use TRIO AI.'
           });
         }
         keyToTest = active.apiKey;

@@ -13,23 +13,24 @@ export class GeminiError extends Error {
   }
 }
 
-let cachedClient = null;
-let cachedKeyHash = null;
+const clientCache = new Map();
+const MAX_CACHED_CLIENTS = 100;
 const overloadedModelUntil = new Map();
 const OVERLOAD_COOLDOWN_MS = 120 * 1000;
 
-function isModelCoolingDown(modelId) {
-  const until = overloadedModelUntil.get(modelId);
+function isModelCoolingDown(keyHash, modelId) {
+  const cacheKey = `${keyHash}:${modelId}`;
+  const until = overloadedModelUntil.get(cacheKey);
   if (!until) return false;
   if (Date.now() > until) {
-    overloadedModelUntil.delete(modelId);
+    overloadedModelUntil.delete(cacheKey);
     return false;
   }
   return true;
 }
 
-function markModelOverloaded(modelId) {
-  overloadedModelUntil.set(modelId, Date.now() + OVERLOAD_COOLDOWN_MS);
+function markModelOverloaded(keyHash, modelId) {
+  overloadedModelUntil.set(`${keyHash}:${modelId}`, Date.now() + OVERLOAD_COOLDOWN_MS);
 }
 
 function hashKey(key) {
@@ -133,24 +134,37 @@ export function classifyGeminiError(err, apiKey = '', modelName = env.geminiMode
   };
 }
 
-async function getClientForUser(userId = 'default', manager = keyManager, clientFactory = null) {
+async function getClientForUser(userId, manager = keyManager, clientFactory = null) {
+  if (!userId || typeof userId !== 'string' || !userId.trim() || userId === 'default') {
+    throw new GeminiError(
+      'Authenticated user context is required before invoking AI agents.',
+      'MISSING_USER_CONTEXT',
+      401
+    );
+  }
   const { apiKey } = await manager.getActiveApiKey(userId);
   if (!apiKey) {
     throw new GeminiError(
-      'No Gemini API key is configured. Connect your Gemini API key in Settings or the setup screen to run TRIO AI agents.',
-      'MISSING_GEMINI_API_KEY',
+      'Please add your personal Gemini API key in AI Settings to use TRIO AI.',
+      'GEMINI_API_KEY_NOT_CONFIGURED',
       503
     );
   }
   if (clientFactory) {
-    return { client: clientFactory(apiKey), apiKey };
+    return { client: clientFactory(apiKey), apiKey, keyHash: hashKey(apiKey) };
   }
   const keyHash = hashKey(apiKey);
-  if (!cachedClient || cachedKeyHash !== keyHash) {
-    cachedClient = new GoogleGenAI({ apiKey });
-    cachedKeyHash = keyHash;
+  const cacheKey = `${userId}:${keyHash}`;
+  let client = clientCache.get(cacheKey);
+  if (!client) {
+    if (clientCache.size >= MAX_CACHED_CLIENTS) {
+      const oldestKey = clientCache.keys().next().value;
+      if (oldestKey) clientCache.delete(oldestKey);
+    }
+    client = new GoogleGenAI({ apiKey });
+    clientCache.set(cacheKey, client);
   }
-  return { client: cachedClient, apiKey };
+  return { client, apiKey, keyHash };
 }
 
 /**
@@ -272,14 +286,14 @@ export async function generateStructuredAgentResponse({
   temperature = 0.3,
   model = env.geminiModel,
   fallbackModels = [],
-  userId = 'default',
+  userId,
   manager = keyManager,
   clientFactory = null,
   timeoutMsOverride = null
 }) {
-  const { client, apiKey } = await getClientForUser(userId, manager, clientFactory);
+  const { client, apiKey, keyHash } = await getClientForUser(userId, manager, clientFactory);
   const rawCandidates = [...new Set([model, ...fallbackModels].filter(Boolean))];
-  const nonCooling = rawCandidates.filter((id) => !isModelCoolingDown(id));
+  const nonCooling = rawCandidates.filter((id) => !isModelCoolingDown(keyHash, id));
   const candidateModels = nonCooling.length > 0 ? nonCooling : rawCandidates;
   const schemaMaxAttempts = 2;
   let lastError = null;
@@ -354,7 +368,9 @@ export async function generateStructuredAgentResponse({
       } catch (err) {
         if (err instanceof GeminiError) {
           lastError = err;
-          if (err.code === 'MISSING_GEMINI_API_KEY') throw err;
+          if (err.code === 'GEMINI_API_KEY_NOT_CONFIGURED' || err.code === 'MISSING_GEMINI_API_KEY') {
+            throw err;
+          }
           // Schema/JSON error -> retry same model once
           if (attempt < schemaMaxAttempts) {
             await delay(600 * attempt);
@@ -390,7 +406,7 @@ export async function generateStructuredAgentResponse({
             classified.code === 'GEMINI_TIMEOUT' ||
             classified.code === 'GEMINI_MODEL_UNAVAILABLE'
           ) {
-            markModelOverloaded(activeModel);
+            markModelOverloaded(keyHash, activeModel);
           }
 
           if (mIdx < candidateModels.length - 1) {

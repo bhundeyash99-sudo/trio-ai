@@ -95,10 +95,13 @@ BEGIN
     RAISE EXCEPTION 'RLS CHECK FAILED: User A updated User B event!';
   END IF;
 
-  SELECT COUNT(*) INTO v_cnt FROM public.legacy_unowned_events;
-  IF v_cnt <> 0 THEN
-    RAISE EXCEPTION 'RLS CHECK FAILED: User A read quarantined legacy records!';
-  END IF;
+  BEGIN
+    PERFORM 1 FROM public.legacy_unowned_events LIMIT 1;
+    RAISE EXCEPTION 'RLS CHECK FAILED: authenticated role accessed legacy_unowned_events!';
+  EXCEPTION
+    WHEN insufficient_privilege THEN
+      NULL;
+  END;
 
   BEGIN
     PERFORM encrypted_api_key FROM public.user_ai_configs LIMIT 1;
@@ -111,4 +114,21 @@ BEGIN
   RAISE NOTICE 'SUCCESS: All two-user RLS isolation checks passed.';
 END $$;
 
+-- 6. Privileged Database-Owner / Admin Legacy Record Count Verification (outside authenticated role)
+RESET ROLE;
+
+DO $$
+DECLARE
+  v_legacy_cnt INTEGER;
+BEGIN
+  SELECT COUNT(*) INTO v_legacy_cnt FROM public.legacy_unowned_events;
+  IF v_legacy_cnt < 1 THEN
+    RAISE EXCEPTION 'ADMIN CHECK FAILED: expected at least 1 quarantined legacy record in rollback test, got %', v_legacy_cnt;
+  END IF;
+  RAISE NOTICE 'SUCCESS: Privileged admin verification confirmed % quarantined record(s) in legacy_unowned_events.', v_legacy_cnt;
+END $$;
+
 ROLLBACK;
+
+-- Optional standalone read-only admin check of persisted legacy records (run as database owner):
+SELECT COUNT(*) AS legacy_quarantined_count FROM public.legacy_unowned_events;

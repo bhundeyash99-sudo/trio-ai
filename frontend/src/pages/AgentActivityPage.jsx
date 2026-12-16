@@ -89,11 +89,11 @@ export function AgentActivityPage() {
   });
 
   return (
-    <div className="trio-page space-y-6">
+    <div className="trio-page trio-teal-page space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="trio-page-title text-xl font-semibold text-slate-900 dark:text-slate-100">Logs</h1>
-          <p className="trio-page-subtitle mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <h1 className="trio-page-title text-xl font-semibold text-[#092D3B] dark:text-[#FFF1D6]">Logs</h1>
+          <p className="trio-page-subtitle mt-1 text-sm text-[#123F50] dark:text-[#FFF1D6]/75">
             Inspect agent execution history, statuses, and audit findings across Mastermind, Workhorse, and Devil's Advocate.
           </p>
         </div>
@@ -103,7 +103,7 @@ export function AgentActivityPage() {
             <select
               value={selectedId}
               onChange={(e) => setSelectedId(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-violet-500 dark:border-slate-800 dark:bg-[#101727] dark:text-slate-100"
+              className="rounded-lg border border-[#367889]/35 bg-white px-3 py-2 text-xs text-[#092D3B] outline-none focus:border-[#092D3B] dark:border-[#367889]/45 dark:bg-[#092D3B] dark:text-[#FFF1D6]"
             >
               {events.map((e) => (
                 <option key={e.id} value={e.id}>
@@ -114,7 +114,7 @@ export function AgentActivityPage() {
             {selectedEvent && (
               <Link
                 to={`/events/${selectedEvent.id}`}
-                className="trio-btn-secondary rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-violet-700 hover:border-violet-400 dark:border-slate-700 dark:bg-[#101727] dark:text-violet-300 dark:hover:border-violet-500/50"
+                className="trio-btn-secondary rounded-lg border border-[#367889]/35 bg-white px-3 py-2 text-xs font-medium text-[#092D3B] hover:border-[#367889] hover:bg-[#FFF1D6] dark:border-[#367889]/50 dark:bg-[#092D3B] dark:text-[#FFF1D6] dark:hover:border-[#F5D45E] dark:hover:text-[#F5D45E]"
               >
                 Open Workspace
               </Link>
@@ -126,7 +126,7 @@ export function AgentActivityPage() {
       {error && <ErrorBanner message={error} onDismiss={() => setError('')} />}
 
       {loading ? (
-        <div className="trio-card rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#101727] dark:text-slate-400">
+        <div className="trio-card rounded-xl border border-[#367889]/30 bg-white p-8 text-center text-xs text-[#123F50] dark:border-[#367889]/45 dark:bg-[#123F50] dark:text-[#FFF1D6]/80">
           Loading agent telemetry...
         </div>
       ) : !selectedEvent ? (
@@ -138,7 +138,7 @@ export function AgentActivityPage() {
             action={
               <Link
                 to="/create"
-                className="trio-btn-primary inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500"
+                className="trio-btn-primary inline-flex items-center gap-1.5 rounded-lg bg-[#123F50] px-4 py-2 text-xs font-semibold text-white hover:bg-[#092D3B]"
               >
                 <Plus className="h-3.5 w-3.5" /> Create Event
               </Link>
@@ -148,10 +148,9 @@ export function AgentActivityPage() {
       ) : (
         <div className="space-y-4">
           <div
-            className="trio-card flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-xs dark:border-slate-800 dark:bg-[#0f1624]"
-            style={{ borderColor: activeTheme.softBorder }}
+            className="trio-card flex items-center justify-between rounded-xl border border-[#367889]/35 bg-white px-4 py-3 text-xs shadow-xs dark:border-[#367889]/45 dark:bg-[#123F50]"
           >
-            <span className="font-medium text-slate-800 dark:text-slate-200">
+            <span className="font-medium text-[#092D3B] dark:text-[#FFF1D6]">
               Pipeline Status for {selectedEvent.input?.eventName}
             </span>
             <StatusBadge status={selectedEvent.pipelineStatus} />

@@ -816,3 +816,477 @@ button.trio-subcard:hover {
     box-shadow: none;
   }
 }
+
+/* ========================================================================== */
+/* TRIO AI — Deep Teal & Warm Accent Theme (.trio-teal-page)                  */
+/* Scoped to My Events, Logs, and Settings without altering Website Audits.   */
+/* ========================================================================== */
+.trio-teal-page {
+  --trio-accent: #092d3b;
+  --trio-accent-strong: #123f50;
+  --trio-border-light: rgba(54, 120, 137, 0.3);
+  accent-color: #092d3b;
+}
+
+.dark .trio-teal-page {
+  --trio-accent: #f5d45e;
+  --trio-accent-strong: #367889;
+  accent-color: #f5d45e;
+}
+
+.min-h-screen:has(.trio-teal-page) {
+  background-color: #fff6e5;
+  background-image:
+    radial-gradient(960px 440px at 84% 0%, rgba(54, 120, 137, 0.08), transparent 70%),
+    radial-gradient(640px 360px at 16% 24%, rgba(255, 241, 214, 0.95), transparent 70%);
+  color: #092d3b;
+}
+
+.min-h-screen:has(.trio-teal-page) > div > header {
+  background-color: rgba(255, 250, 240, 0.94);
+  border-color: rgba(54, 120, 137, 0.22);
+}
+
+aside:has(~ div .trio-teal-page) > div > div {
+  background-color: #092d3b;
+  background-image: linear-gradient(180deg, #092d3b 0%, #123f50 100%);
+  border-color: rgba(54, 120, 137, 0.38);
+}
+
+aside:has(~ div .trio-teal-page) > div > div > div:first-child,
+aside:has(~ div .trio-teal-page) > div > div > div:last-child {
+  border-color: rgba(54, 120, 137, 0.32);
+}
+
+aside:has(~ div .trio-teal-page) nav a[aria-current="page"] {
+  background-color: #fff1d6;
+  background-image: linear-gradient(
+    90deg var(--trio-in-oklab, ),
+    #fff1d6 0%,
+    #fff7e6 100%
+  );
+  border-color: rgba(245, 212, 94, 0.6);
+  color: #123f50;
+  font-weight: 600;
+  box-shadow:
+    inset 3px 0 0 0 #f5d45e,
+    0 2px 10px -2px rgba(0, 0, 0, 0.2);
+}
+
+aside:has(~ div .trio-teal-page) nav a[aria-current="page"] svg {
+  color: #123f50;
+}
+
+.dark .min-h-screen:has(.trio-teal-page) {
+  background-color: #092d3b;
+  background-image:
+    radial-gradient(900px 420px at 80% -5%, rgba(54, 120, 137, 0.22), transparent 70%);
+  color: #fff1d6;
+}
+
+.dark aside:has(~ div .trio-teal-page) > div,
+.dark aside:has(~ div .trio-teal-page) > div > div,
+.dark aside:has(~ div .trio-teal-page) > div > div > div {
+  background-color: #092d3b;
+  border-color: rgba(54, 120, 137, 0.35);
+}
+
+.dark aside:has(~ div .trio-teal-page) > div > div > div:last-child > div.rounded-xl {
+  background-color: #123f50;
+}
+
+.dark .min-h-screen:has(.trio-teal-page) > div > header {
+  background-color: rgba(9, 45, 59, 0.94);
+  border-color: rgba(54, 120, 137, 0.35);
+}
+
+.dark aside:has(~ div .trio-teal-page) nav a[aria-current="page"] {
+  background-color: #fff1d6;
+  background-image: linear-gradient(
+    90deg var(--trio-in-oklab, ),
+    #fff1d6 0%,
+    #fff7e6 100%
+  );
+  border-color: rgba(245, 212, 94, 0.6);
+  color: #123f50;
+  box-shadow:
+    inset 3px 0 0 0 #f5d45e,
+    0 2px 10px -2px rgba(0, 0, 0, 0.28);
+}
+
+.dark aside:has(~ div .trio-teal-page) nav a[aria-current="page"] svg {
+  color: #123f50;
+}
+
+/* Titles, Cards, Tables, Empty States & Buttons */
+.trio-teal-page .trio-page-title {
+  color: #092d3b;
+}
+
+.trio-teal-page .trio-page-subtitle {
+  color: #123f50;
+}
+
+.dark .trio-teal-page .trio-page-title {
+  color: #fff1d6;
+}
+
+.dark .trio-teal-page .trio-page-subtitle {
+  color: rgba(255, 241, 214, 0.78);
+}
+
+.trio-teal-page .trio-card {
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #ffffff 0%, #fffbf2 100%);
+  border-color: rgba(54, 120, 137, 0.3);
+  box-shadow:
+    0 1px 2px rgba(9, 45, 59, 0.05),
+    0 8px 20px -6px rgba(9, 45, 59, 0.08);
+}
+
+.trio-teal-page .trio-subcard {
+  background-color: #fffbf2;
+  border-color: rgba(54, 120, 137, 0.25);
+  box-shadow: none;
+}
+
+.trio-teal-page .trio-kpi-card {
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #ffffff 0%, #fffbf2 100%);
+  border-color: rgba(54, 120, 137, 0.35);
+  box-shadow:
+    inset 0 3px 0 0 #367889,
+    0 1px 2px rgba(9, 45, 59, 0.05),
+    0 8px 20px -6px rgba(9, 45, 59, 0.08);
+}
+
+.trio-teal-page .trio-kpi-card--blue {
+  box-shadow:
+    inset 0 3px 0 0 #f5d45e,
+    0 1px 2px rgba(9, 45, 59, 0.05),
+    0 8px 20px -6px rgba(245, 212, 94, 0.2);
+}
+
+.trio-teal-page .trio-kpi-card--cyan {
+  box-shadow:
+    inset 0 3px 0 0 #f18b72,
+    0 1px 2px rgba(9, 45, 59, 0.05),
+    0 8px 20px -6px rgba(241, 139, 114, 0.2);
+}
+
+.trio-teal-page .trio-kpi-card:hover {
+  border-color: #367889;
+}
+
+.dark .trio-teal-page .trio-card {
+  background-color: #123f50;
+  background-image: none;
+  border-color: rgba(54, 120, 137, 0.45);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+
+.dark .trio-teal-page .trio-subcard {
+  background-color: #092d3b;
+  border-color: rgba(54, 120, 137, 0.4);
+  box-shadow: none;
+}
+
+.dark .trio-teal-page .trio-kpi-card {
+  background-color: #123f50;
+  background-image: none;
+  border-color: rgba(54, 120, 137, 0.45);
+}
+
+.dark .trio-teal-page .trio-kpi-card:hover {
+  border-color: rgba(245, 212, 94, 0.55);
+}
+
+.trio-teal-page .trio-btn-primary {
+  background-color: #123f50;
+  background-image: linear-gradient(135deg, #123f50 0%, #092d3b 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -3px rgba(9, 45, 59, 0.34);
+}
+
+.trio-teal-page .trio-btn-primary:hover:not(:disabled) {
+  background-color: #092d3b;
+  background-image: linear-gradient(135deg, #367889 0%, #123f50 45%, #092d3b 100%);
+  box-shadow: 0 6px 16px -3px rgba(9, 45, 59, 0.4);
+}
+
+.dark .trio-teal-page .trio-btn-primary {
+  background-color: #123f50;
+  background-image: linear-gradient(135deg, #367889 0%, #123f50 100%);
+  border: 1px solid rgba(245, 212, 94, 0.45);
+  color: #ffffff;
+  box-shadow: 0 4px 14px -3px rgba(0, 0, 0, 0.32);
+}
+
+.dark .trio-teal-page .trio-btn-primary:hover:not(:disabled) {
+  background-color: #367889;
+  background-image: none;
+  border-color: #f5d45e;
+}
+
+.trio-teal-page .trio-btn-secondary {
+  background-color: #ffffff;
+  border-color: rgba(54, 120, 137, 0.38);
+  color: #092d3b;
+}
+
+.trio-teal-page .trio-btn-secondary:hover:not(:disabled) {
+  background-color: #fff1d6;
+  border-color: #367889;
+  color: #092d3b;
+}
+
+.dark .trio-teal-page .trio-btn-secondary {
+  background-color: #092d3b;
+  border-color: rgba(54, 120, 137, 0.5);
+  color: #fff1d6;
+}
+
+.dark .trio-teal-page .trio-btn-secondary:hover:not(:disabled) {
+  background-color: rgba(54, 120, 137, 0.25);
+  border-color: #f5d45e;
+  color: #f5d45e;
+}
+
+/* Tables & Empty States */
+.trio-teal-page .trio-table-wrap {
+  background-color: #ffffff;
+  border-color: rgba(54, 120, 137, 0.35);
+  box-shadow:
+    inset 0 3px 0 0 #367889,
+    0 2px 6px rgba(9, 45, 59, 0.05),
+    0 10px 24px -8px rgba(9, 45, 59, 0.08);
+}
+
+.trio-teal-page .trio-table-wrap thead {
+  background-color: #fffbf2;
+  border-color: rgba(54, 120, 137, 0.25);
+  color: #123f50;
+}
+
+.trio-teal-page .trio-table-wrap tbody tr:hover {
+  background-color: rgba(255, 241, 214, 0.55);
+}
+
+.dark .trio-teal-page .trio-table-wrap {
+  background-color: #123f50;
+  border-color: rgba(54, 120, 137, 0.45);
+  box-shadow:
+    inset 0 3px 0 0 #f5d45e,
+    0 4px 16px rgba(0, 0, 0, 0.22);
+}
+
+.dark .trio-teal-page .trio-table-wrap thead {
+  background-color: #092d3b;
+  border-color: rgba(54, 120, 137, 0.4);
+  color: rgba(255, 241, 214, 0.8);
+}
+
+.dark .trio-teal-page .trio-table-wrap tbody {
+  border-color: rgba(54, 120, 137, 0.3);
+}
+
+.dark .trio-teal-page .trio-table-wrap tbody tr:hover {
+  background-color: rgba(54, 120, 137, 0.22);
+}
+
+.trio-teal-page .trio-empty-wrap > div {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(340px 180px at 50% 24%, rgba(54, 120, 137, 0.07), transparent 75%),
+    linear-gradient(180deg, #ffffff 0%, #fffbf2 100%);
+  border-color: rgba(54, 120, 137, 0.4);
+  border-style: dashed;
+}
+
+.trio-teal-page .trio-empty-wrap > div > div:first-child {
+  background-color: #092d3b;
+  background-image: linear-gradient(135deg, #123f50 0%, #092d3b 100%);
+  border-color: rgba(245, 212, 94, 0.5);
+  color: #f5d45e;
+  box-shadow:
+    0 0 0 4px rgba(245, 212, 94, 0.2),
+    0 6px 16px -4px rgba(9, 45, 59, 0.25);
+}
+
+.trio-teal-page .trio-empty-wrap > div h3 {
+  color: #092d3b;
+}
+
+.trio-teal-page .trio-empty-wrap > div p {
+  color: #123f50;
+}
+
+.dark .trio-teal-page .trio-empty-wrap > div {
+  background-color: #123f50;
+  background-image: none;
+  border-color: rgba(54, 120, 137, 0.45);
+  border-style: dashed;
+}
+
+.dark .trio-teal-page .trio-empty-wrap > div > div:first-child {
+  background-color: #092d3b;
+  background-image: none;
+  border-color: rgba(245, 212, 94, 0.45);
+  color: #f5d45e;
+  box-shadow: 0 0 0 4px rgba(245, 212, 94, 0.14);
+}
+
+.dark .trio-teal-page .trio-empty-wrap > div h3 {
+  color: #fff1d6;
+}
+
+.dark .trio-teal-page .trio-empty-wrap > div p {
+  color: rgba(255, 241, 214, 0.78);
+}
+
+/* Logs Agent Cards & Headings inside .trio-teal-page */
+.trio-teal-page .trio-kpi-card > div > div:first-child > div:first-child {
+  border-color: rgba(54, 120, 137, 0.45);
+  background-color: rgba(54, 120, 137, 0.12);
+  color: #092d3b;
+}
+
+.trio-teal-page .trio-kpi-card--blue > div > div:first-child > div:first-child {
+  border-color: rgba(245, 212, 94, 0.75);
+  background-color: #fff1d6;
+  color: #092d3b;
+}
+
+.trio-teal-page .trio-kpi-card--cyan > div > div:first-child > div:first-child {
+  border-color: rgba(241, 139, 114, 0.65);
+  background-color: rgba(241, 139, 114, 0.18);
+  color: #092d3b;
+}
+
+.dark .trio-teal-page .trio-kpi-card > div > div:first-child > div:first-child {
+  border-color: rgba(54, 120, 137, 0.55);
+  background-color: rgba(9, 45, 59, 0.8);
+  color: #fff1d6;
+}
+
+.dark .trio-teal-page .trio-kpi-card--blue > div > div:first-child > div:first-child {
+  border-color: rgba(245, 212, 94, 0.45);
+  background-color: rgba(245, 212, 94, 0.15);
+  color: #f5d45e;
+}
+
+.dark .trio-teal-page .trio-kpi-card--cyan > div > div:first-child > div:first-child {
+  border-color: rgba(241, 139, 114, 0.45);
+  background-color: rgba(241, 139, 114, 0.15);
+  color: #f18b72;
+}
+
+/* Form Controls inside .trio-teal-page */
+.trio-teal-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.trio-teal-page select,
+.trio-teal-page textarea {
+  background-color: #ffffff;
+  border-color: rgba(54, 120, 137, 0.35);
+  color: #092d3b;
+}
+
+.trio-teal-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+.trio-teal-page select:focus,
+.trio-teal-page textarea:focus {
+  border-color: #092d3b;
+  box-shadow: 0 0 0 3px rgba(54, 120, 137, 0.18);
+}
+
+.dark .trio-teal-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.dark .trio-teal-page select,
+.dark .trio-teal-page textarea {
+  background-color: #092d3b;
+  border-color: rgba(54, 120, 137, 0.45);
+  color: #fff1d6;
+}
+
+.dark .trio-teal-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+.dark .trio-teal-page select:focus,
+.dark .trio-teal-page textarea:focus {
+  border-color: #f5d45e;
+  box-shadow: 0 0 0 3px rgba(245, 212, 94, 0.22);
+}
+
+/* StatusBadge & AgentActivityTab colour alignment scoped strictly inside .trio-teal-page */
+.trio-teal-page span.rounded-full:is([class*="bg-violet-"], [class*="bg-blue-"], [class*="bg-cyan-"], [class*="bg-emerald-"]) {
+  background-color: rgba(54, 120, 137, 0.14);
+  border-color: rgba(54, 120, 137, 0.45);
+  color: #092d3b;
+}
+
+.trio-teal-page span.rounded-full[class*="bg-amber-"] {
+  background-color: #fff1d6;
+  border-color: rgba(245, 212, 94, 0.85);
+  color: #092d3b;
+}
+
+.trio-teal-page span.rounded-full[class*="bg-rose-"] {
+  background-color: rgba(241, 139, 114, 0.18);
+  border-color: rgba(241, 139, 114, 0.7);
+  color: #092d3b;
+}
+
+.trio-teal-page span.rounded-full[class*="bg-slate-"] {
+  background-color: #fffbf2;
+  border-color: rgba(54, 120, 137, 0.32);
+  color: #123f50;
+}
+
+.dark .trio-teal-page span.rounded-full:is([class*="bg-violet-"], [class*="bg-blue-"], [class*="bg-cyan-"], [class*="bg-emerald-"]) {
+  background-color: #092d3b;
+  border-color: rgba(54, 120, 137, 0.6);
+  color: #fff1d6;
+}
+
+.dark .trio-teal-page span.rounded-full[class*="bg-amber-"] {
+  background-color: #092d3b;
+  border-color: rgba(245, 212, 94, 0.55);
+  color: #f5d45e;
+}
+
+.dark .trio-teal-page span.rounded-full[class*="bg-rose-"] {
+  background-color: #092d3b;
+  border-color: rgba(241, 139, 114, 0.55);
+  color: #f18b72;
+}
+
+.dark .trio-teal-page span.rounded-full[class*="bg-slate-"] {
+  background-color: #092d3b;
+  border-color: rgba(54, 120, 137, 0.4);
+  color: rgba(255, 241, 214, 0.78);
+}
+
+.trio-teal-page h3[class*="text-violet-"],
+.trio-teal-page h3[class*="text-blue-"],
+.trio-teal-page h3[class*="text-cyan-"] {
+  color: #092d3b;
+}
+
+.dark .trio-teal-page h3[class*="text-violet-"] {
+  color: #f5d45e;
+}
+
+.dark .trio-teal-page h3[class*="text-blue-"] {
+  color: #fff1d6;
+}
+
+.dark .trio-teal-page h3[class*="text-cyan-"] {
+  color: #f18b72;
+}
+
+.trio-teal-page span[class*="text-cyan-"] {
+  background-color: #fff1d6;
+  border-color: rgba(54, 120, 137, 0.35);
+  color: #092d3b;
+}
+
+.dark .trio-teal-page span[class*="text-cyan-"] {
+  background-color: #123f50;
+  border-color: rgba(245, 212, 94, 0.4);
+  color: #f5d45e;
+}

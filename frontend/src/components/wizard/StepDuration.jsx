@@ -17,10 +17,10 @@ export function StepDuration({ data, onChange, errors }) {
   return (
     <div className="space-y-7">
       <div>
-        <h2 className="relative pl-3 text-lg font-semibold tracking-tight text-slate-900 before:absolute before:left-0 before:top-1.5 before:h-4 before:w-1 before:rounded-full before:bg-indigo-600 dark:text-zinc-50 dark:before:bg-indigo-500">
+        <h2 className="relative pl-3 text-lg font-semibold tracking-tight text-[#092D3B] before:absolute before:left-0 before:top-1.5 before:h-4 before:w-1 before:rounded-full before:bg-[#367889] dark:text-[#FFF1D6] dark:before:bg-[#F5D45E]">
           Event Duration
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-[#123F50] dark:text-[#FFF1D6]/75">
           Choose how many consecutive days your event runs. TRIO automatically maps exact calendar dates from your start date.
         </p>
       </div>
@@ -36,12 +36,12 @@ export function StepDuration({ data, onChange, errors }) {
               onClick={() => onChange({ durationDays: preset.days })}
               className={`rounded-xl border p-4 text-left transition ${
                 active
-                  ? 'border-indigo-500 bg-indigo-50/70 text-slate-900 shadow-2xs dark:border-indigo-500 dark:bg-indigo-500/15 dark:text-zinc-100'
-                  : 'border-slate-200 bg-slate-50/60 text-slate-700 hover:border-slate-300 hover:bg-white dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300 dark:hover:border-zinc-700'
+                  ? 'border-[#092D3B] bg-[#FFF1D6]/75 text-[#092D3B] shadow-2xs dark:border-[#F5D45E] dark:bg-[#092D3B]/80 dark:text-[#FFF1D6]'
+                  : 'border-[#367889]/25 bg-white/80 text-[#123F50] hover:border-[#367889]/55 hover:bg-white dark:border-[#367889]/40 dark:bg-[#092D3B]/50 dark:text-[#FFF1D6]/85 dark:hover:border-[#367889]/70'
               }`}
             >
               <div className="text-sm font-semibold">{preset.title}</div>
-              <div className="mt-1 text-xs text-slate-500 dark:text-zinc-400">{preset.subtitle}</div>
+              <div className="mt-1 text-xs text-[#367889] dark:text-[#FFF1D6]/70">{preset.subtitle}</div>
             </button>
           );
         })}
@@ -49,11 +49,11 @@ export function StepDuration({ data, onChange, errors }) {
         <div
           className={`rounded-xl border p-4 transition ${
             !isPreset
-              ? 'border-indigo-500 bg-indigo-50/70 shadow-2xs dark:border-indigo-500 dark:bg-indigo-500/15'
-              : 'border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-white dark:border-zinc-800 dark:bg-zinc-950/60 dark:hover:border-zinc-700'
+              ? 'border-[#092D3B] bg-[#FFF1D6]/75 shadow-2xs dark:border-[#F5D45E] dark:bg-[#092D3B]/80'
+              : 'border-[#367889]/25 bg-white/80 hover:border-[#367889]/55 hover:bg-white dark:border-[#367889]/40 dark:bg-[#092D3B]/50 dark:hover:border-[#367889]/70'
           }`}
         >
-          <label htmlFor="wizard-custom-days" className="block text-sm font-semibold text-slate-900 dark:text-zinc-200">Custom Days</label>
+          <label htmlFor="wizard-custom-days" className="block text-sm font-semibold text-[#092D3B] dark:text-[#FFF1D6]">Custom Days</label>
           <div className="mt-2 flex items-center gap-2">
             <input
               id="wizard-custom-days"
@@ -86,9 +86,9 @@ export function StepDuration({ data, onChange, errors }) {
       )}
 
       {/* Consecutive Dates Preview */}
-      <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-zinc-200">
-          <CalendarDays className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+      <div className="rounded-xl border border-[#367889]/30 bg-[#FFFBF2] p-4 dark:border-[#367889]/40 dark:bg-[#092D3B]/65">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#092D3B] dark:text-[#FFF1D6]">
+          <CalendarDays className="h-4 w-4 text-[#367889] dark:text-[#F5D45E]" />
           <span>Consecutive Event Dates ({dates.length} day{dates.length > 1 ? 's' : ''})</span>
         </div>
 
@@ -96,16 +96,16 @@ export function StepDuration({ data, onChange, errors }) {
           {dates.map((dateStr, idx) => (
             <div
               key={dateStr}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-2xs dark:border-zinc-800 dark:bg-zinc-900"
+              className="rounded-lg border border-[#367889]/30 bg-white px-3 py-2 text-xs shadow-2xs dark:border-[#367889]/45 dark:bg-[#123F50]"
             >
-              <span className="font-semibold text-indigo-600 dark:text-indigo-400">Day {idx + 1}:</span>{' '}
-              <span className="text-slate-700 dark:text-zinc-200">{formatDateDisplay(dateStr)}</span>
+              <span className="font-semibold text-[#367889] dark:text-[#F5D45E]">Day {idx + 1}:</span>{' '}
+              <span className="text-[#092D3B] dark:text-[#FFF1D6]">{formatDateDisplay(dateStr)}</span>
             </div>
           ))}
         </div>
 
-        <div className="mt-3 flex items-start gap-2 text-xs text-slate-500 dark:text-zinc-400">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
+        <div className="mt-3 flex items-start gap-2 text-xs text-[#123F50] dark:text-[#FFF1D6]/75">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#367889] dark:text-[#F5D45E]" />
           <span>
             Multi-day events strictly use consecutive dates from the start date. TRIO will never silently expand or skip dates.
           </span>

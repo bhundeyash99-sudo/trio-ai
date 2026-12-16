@@ -50,29 +50,29 @@ export function MyEventsPage() {
   });
 
   return (
-    <div className="trio-page space-y-6">
+    <div className="trio-page trio-teal-page space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="trio-page-title text-xl font-semibold text-slate-900 dark:text-slate-100">My Events</h1>
-          <p className="trio-page-subtitle mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <h1 className="trio-page-title text-xl font-semibold text-[#092D3B] dark:text-[#FFF1D6]">My Events</h1>
+          <p className="trio-page-subtitle mt-1 text-sm text-[#123F50] dark:text-[#FFF1D6]/75">
             Open any event workspace to inspect schedules, budgets, checklists, and risk reports.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#367889] dark:text-[#FFF1D6]/60" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter events..."
-              className="h-9 rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-900 placeholder-slate-400 focus:border-violet-500 focus:outline-none dark:border-slate-800 dark:bg-[#101727] dark:text-slate-100 dark:placeholder-slate-500"
+              className="h-9 rounded-lg border border-[#367889]/35 bg-white pl-8 pr-3 text-xs text-[#092D3B] placeholder-[#367889]/70 focus:border-[#092D3B] focus:outline-none dark:border-[#367889]/45 dark:bg-[#092D3B] dark:text-[#FFF1D6] dark:placeholder-[#FFF1D6]/45"
             />
           </div>
           <Link
             to="/create"
-            className="trio-btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg bg-violet-600 px-3.5 text-xs font-semibold text-white hover:bg-violet-500"
+            className="trio-btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#123F50] px-3.5 text-xs font-semibold text-white hover:bg-[#092D3B]"
           >
             <Plus className="h-3.5 w-3.5" /> New Event
           </Link>
@@ -123,23 +123,23 @@ export function MyEventsPage() {
                         </span>
                         <Link
                           to={`/events/${ev.id}`}
-                          className="font-semibold text-slate-900 hover:text-violet-600 dark:text-slate-100 dark:hover:text-violet-300"
+                          className="font-semibold text-[#092D3B] hover:text-[#367889] dark:text-[#FFF1D6] dark:hover:text-[#F5D45E]"
                         >
                           {ev.eventName}
                         </Link>
                       </div>
-                      <div className="pl-6 text-[11px] text-slate-500 dark:text-slate-400">{ev.eventType}</div>
+                      <div className="pl-6 text-[11px] text-[#367889] dark:text-[#FFF1D6]/70">{ev.eventType}</div>
                     </td>
-                    <td className="px-4 py-3.5 text-slate-700 dark:text-slate-300">
+                    <td className="px-4 py-3.5 text-[#123F50] dark:text-[#FFF1D6]/85">
                       {formatDateDisplay(ev.startDate)} ({ev.durationDays}d)
                     </td>
-                    <td className="px-4 py-3.5 text-slate-700 dark:text-slate-300">
+                    <td className="px-4 py-3.5 text-[#123F50] dark:text-[#FFF1D6]/85">
                       {ev.guestCount.toLocaleString()}
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-slate-700 dark:text-slate-300">
+                    <td className="px-4 py-3.5 font-mono text-[#092D3B] dark:text-[#F5D45E]">
                       {formatCurrency(ev.totalBudget, ev.currency)}
                     </td>
-                    <td className="px-4 py-3.5 text-slate-700 dark:text-slate-300">
+                    <td className="px-4 py-3.5 text-[#123F50] dark:text-[#FFF1D6]/85">
                       {ev.checklistProgress?.completed || 0}/{ev.checklistProgress?.total || 0}
                     </td>
                     <td className="px-4 py-3.5">
@@ -157,14 +157,14 @@ export function MyEventsPage() {
                       <div className="inline-flex items-center gap-2">
                         <Link
                           to={`/events/${ev.id}`}
-                          className="trio-btn-secondary rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:border-violet-400 hover:text-violet-700 dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-200 dark:hover:border-violet-500/50 dark:hover:text-violet-300"
+                          className="trio-btn-secondary rounded-md border border-[#367889]/35 bg-white px-2.5 py-1 font-medium text-[#092D3B] hover:border-[#367889] hover:bg-[#FFF1D6] dark:border-[#367889]/50 dark:bg-[#092D3B] dark:text-[#FFF1D6] dark:hover:border-[#F5D45E] dark:hover:text-[#F5D45E]"
                         >
                           Open
                         </Link>
                         <button
                           type="button"
                           onClick={() => handleDelete(ev.id, ev.eventName)}
-                          className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+                          className="rounded-md p-1.5 text-[#367889] hover:bg-[#F18B72]/20 hover:text-[#092D3B] dark:text-[#FFF1D6]/65 dark:hover:bg-[#F18B72]/20 dark:hover:text-[#F18B72]"
                           title="Delete event"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

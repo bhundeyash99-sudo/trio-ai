@@ -13,23 +13,23 @@ export function StepReview({ data, onEditStep }) {
   return (
     <div className="space-y-7">
       <div>
-        <h2 className="relative pl-3 text-lg font-semibold tracking-tight text-slate-900 before:absolute before:left-0 before:top-1.5 before:h-4 before:w-1 before:rounded-full before:bg-indigo-600 dark:text-zinc-50 dark:before:bg-indigo-500">
+        <h2 className="relative pl-3 text-lg font-semibold tracking-tight text-[#092D3B] before:absolute before:left-0 before:top-1.5 before:h-4 before:w-1 before:rounded-full before:bg-[#367889] dark:text-[#FFF1D6] dark:before:bg-[#F5D45E]">
           Review & Generate
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-[#123F50] dark:text-[#FFF1D6]/75">
           Verify all event parameters before launching Mastermind, Workhorse, and Devil's Advocate.
         </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         {/* Basic Info */}
-        <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-zinc-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">1. Basic Information</h3>
+        <div className="rounded-xl border border-[#367889]/25 bg-[#FFFBF2] p-4 dark:border-[#367889]/40 dark:bg-[#092D3B]/65">
+          <div className="flex items-center justify-between border-b border-[#367889]/20 pb-2.5 dark:border-[#367889]/35">
+            <h3 className="text-sm font-semibold text-[#092D3B] dark:text-[#FFF1D6]">1. Basic Information</h3>
             <button
               type="button"
               onClick={() => onEditStep(1)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#367889] hover:underline dark:text-[#F5D45E]"
             >
               <Edit3 className="h-3 w-3" /> Edit
             </button>
@@ -59,13 +59,13 @@ export function StepReview({ data, onEditStep }) {
         </div>
 
         {/* Duration */}
-        <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-zinc-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">2. Duration & Consecutive Dates</h3>
+        <div className="rounded-xl border border-[#367889]/25 bg-[#FFFBF2] p-4 dark:border-[#367889]/40 dark:bg-[#092D3B]/65">
+          <div className="flex items-center justify-between border-b border-[#367889]/20 pb-2.5 dark:border-[#367889]/35">
+            <h3 className="text-sm font-semibold text-[#092D3B] dark:text-[#FFF1D6]">2. Duration & Consecutive Dates</h3>
             <button
               type="button"
               onClick={() => onEditStep(2)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#367889] hover:underline dark:text-[#F5D45E]"
             >
               <Edit3 className="h-3 w-3" /> Edit
             </button>
@@ -88,13 +88,13 @@ export function StepReview({ data, onEditStep }) {
         </div>
 
         {/* Scheduling */}
-        <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-zinc-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">3. Scheduling & Hard Limits</h3>
+        <div className="rounded-xl border border-[#367889]/25 bg-[#FFFBF2] p-4 dark:border-[#367889]/40 dark:bg-[#092D3B]/65">
+          <div className="flex items-center justify-between border-b border-[#367889]/20 pb-2.5 dark:border-[#367889]/35">
+            <h3 className="text-sm font-semibold text-[#092D3B] dark:text-[#FFF1D6]">3. Scheduling & Hard Limits</h3>
             <button
               type="button"
               onClick={() => onEditStep(3)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#367889] hover:underline dark:text-[#F5D45E]"
             >
               <Edit3 className="h-3 w-3" /> Edit
             </button>
@@ -134,13 +134,13 @@ export function StepReview({ data, onEditStep }) {
         </div>
 
         {/* Additional Requirements */}
-        <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-zinc-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">4. Logistics & Rules</h3>
+        <div className="rounded-xl border border-[#367889]/25 bg-[#FFFBF2] p-4 dark:border-[#367889]/40 dark:bg-[#092D3B]/65">
+          <div className="flex items-center justify-between border-b border-[#367889]/20 pb-2.5 dark:border-[#367889]/35">
+            <h3 className="text-sm font-semibold text-[#092D3B] dark:text-[#FFF1D6]">4. Logistics & Rules</h3>
             <button
               type="button"
               onClick={() => onEditStep(4)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#367889] hover:underline dark:text-[#F5D45E]"
             >
               <Edit3 className="h-3 w-3" /> Edit
             </button>
@@ -182,10 +182,10 @@ export function StepReview({ data, onEditStep }) {
         </div>
       </div>
 
-      <div className="flex items-start gap-3 rounded-xl border border-indigo-200/80 bg-indigo-50/60 p-4 text-xs text-indigo-950 dark:border-indigo-500/25 dark:bg-indigo-950/25 dark:text-zinc-300">
-        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+      <div className="flex items-start gap-3 rounded-xl border border-[#F5D45E]/65 bg-[#FFF1D6]/85 p-4 text-xs text-[#092D3B] dark:border-[#F5D45E]/35 dark:bg-[#092D3B]/80 dark:text-[#FFF1D6]">
+        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#367889] dark:text-[#F5D45E]" />
         <div>
-          <span className="font-semibold text-slate-900 dark:text-zinc-100">What happens when you click Generate:</span>{' '}
+          <span className="font-semibold text-[#092D3B] dark:text-[#F5D45E]">What happens when you click Generate:</span>{' '}
           Mastermind decomposes the strategy, Workhorse constructs the schedule, budget, and checklist, and Devil's Advocate independently audits the plan before deterministic verification.
         </div>
       </div>

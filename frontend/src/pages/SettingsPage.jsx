@@ -22,22 +22,22 @@ const STATUS_META = {
   connected: {
     label: 'Connected',
     badge:
-      'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
+      'border-[#367889]/45 bg-[#367889]/15 text-[#092D3B] dark:border-[#367889]/60 dark:bg-[#092D3B] dark:text-[#FFF1D6]'
   },
   not_configured: {
     label: 'Not configured',
     badge:
-      'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300'
+      'border-[#F5D45E]/80 bg-[#FFF1D6] text-[#092D3B] dark:border-[#F5D45E]/40 dark:bg-[#092D3B] dark:text-[#F5D45E]'
   },
   connection_failed: {
     label: 'Connection failed',
     badge:
-      'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'
+      'border-[#F18B72]/70 bg-[#F18B72]/15 text-[#092D3B] dark:border-[#F18B72]/50 dark:bg-[#092D3B] dark:text-[#F18B72]'
   },
   invalid_key: {
     label: 'Invalid API key',
     badge:
-      'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'
+      'border-[#F18B72]/70 bg-[#F18B72]/15 text-[#092D3B] dark:border-[#F18B72]/50 dark:bg-[#092D3B] dark:text-[#F18B72]'
   }
 };
 
@@ -184,10 +184,10 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="trio-teal-page mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">Settings & AI Configuration</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        <h1 className="trio-page-title text-xl font-semibold text-[#092D3B] dark:text-[#FFF1D6]">Settings & AI Configuration</h1>
+        <p className="trio-page-subtitle mt-1 text-sm text-[#123F50] dark:text-[#FFF1D6]/75">
           Manage your own Google Gemini API credentials. Keys are encrypted at rest on the backend and never exposed to the browser.
         </p>
       </div>
@@ -201,17 +201,17 @@ export function SettingsPage() {
       )}
 
       {/* Appearance Theme Switcher */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800/80 dark:bg-[#101727]">
+      <section className="trio-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#367889]/30 bg-white p-5 dark:border-[#367889]/45 dark:bg-[#123F50]">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Appearance Mode</h2>
-          <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-            Switch between Light mode (default) and Dark Navy across TRIO AI.
+          <h2 className="text-sm font-semibold text-[#092D3B] dark:text-[#FFF1D6]">Appearance Mode</h2>
+          <p className="mt-0.5 text-xs text-[#123F50] dark:text-[#FFF1D6]/75">
+            Switch between Light mode (Warm Cream) and Dark Navy Teal across TRIO AI.
           </p>
         </div>
         <div
           role="group"
           aria-label="Appearance mode selection"
-          className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-[#0b111d]"
+          className="inline-flex rounded-xl border border-[#367889]/30 bg-[#FFFBF2] p-1 dark:border-[#367889]/45 dark:bg-[#092D3B]"
         >
           <button
             type="button"
@@ -219,8 +219,8 @@ export function SettingsPage() {
             onClick={() => setThemeMode('dark')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
               themeMode === 'dark'
-                ? 'bg-violet-600 text-white shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-[#F5D45E] text-[#092D3B] shadow-2xs'
+                : 'text-[#123F50] hover:text-[#092D3B] dark:text-[#FFF1D6]/75 dark:hover:text-[#FFF1D6]'
             }`}
           >
             <Moon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -232,8 +232,8 @@ export function SettingsPage() {
             onClick={() => setThemeMode('light')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
               themeMode === 'light'
-                ? 'bg-violet-600 text-white shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-[#F5D45E] text-[#092D3B] shadow-2xs'
+                : 'text-[#123F50] hover:text-[#092D3B] dark:text-[#FFF1D6]/75 dark:hover:text-[#FFF1D6]'
             }`}
           >
             <Sun className="h-3.5 w-3.5" aria-hidden="true" />
@@ -243,13 +243,13 @@ export function SettingsPage() {
       </section>
 
       {/* AI Configuration Section */}
-      <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800/80 dark:bg-[#101727]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-slate-800">
+      <section className="trio-card space-y-5 rounded-2xl border border-[#367889]/30 bg-white p-6 dark:border-[#367889]/45 dark:bg-[#123F50]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#367889]/20 pb-4 dark:border-[#367889]/35">
           <div className="flex items-center gap-2.5">
-            <KeyRound className="h-5 w-5 text-violet-600 dark:text-violet-400" />
+            <KeyRound className="h-5 w-5 text-[#367889] dark:text-[#F5D45E]" />
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">AI Configuration</h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <h2 className="text-base font-semibold text-[#092D3B] dark:text-[#FFF1D6]">AI Configuration</h2>
+              <p className="text-xs text-[#123F50] dark:text-[#FFF1D6]/75">
                 Powers Mastermind, Workhorse, and Devil's Advocate
               </p>
             </div>
@@ -262,37 +262,37 @@ export function SettingsPage() {
         </div>
 
         {/* Masked Key & Current Source Summary */}
-        <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs dark:border-slate-800 dark:bg-[#0b111d] sm:grid-cols-3">
+        <div className="trio-subcard grid gap-3 rounded-xl border border-[#367889]/25 bg-[#FFFBF2] p-4 text-xs dark:border-[#367889]/40 dark:bg-[#092D3B] sm:grid-cols-3">
           <div>
-            <div className="text-slate-500 dark:text-slate-400">Saved API Key</div>
-            <div className="mt-1 font-mono text-slate-900 dark:text-slate-100">
+            <div className="text-[#367889] dark:text-[#FFF1D6]/65">Saved API Key</div>
+            <div className="mt-1 font-mono text-[#092D3B] dark:text-[#FFF1D6]">
               {aiStatus.maskedKey || 'None'}
             </div>
           </div>
           <div>
-            <div className="text-slate-500 dark:text-slate-400">Credential Source</div>
-            <div className="mt-1 font-medium text-slate-800 dark:text-slate-200">
+            <div className="text-[#367889] dark:text-[#FFF1D6]/65">Credential Source</div>
+            <div className="mt-1 font-medium text-[#092D3B] dark:text-[#FFF1D6]">
               {aiStatus.source === 'user'
                 ? 'Personal Encrypted Storage (BYOK)'
                 : 'Not configured'}
             </div>
           </div>
           <div>
-            <div className="text-slate-500 dark:text-slate-400">Active Gemini Model</div>
-            <div className="mt-1 font-mono font-medium text-cyan-700 dark:text-cyan-300">{aiStatus.model}</div>
+            <div className="text-[#367889] dark:text-[#FFF1D6]/65">Active Gemini Model</div>
+            <div className="mt-1 font-mono font-medium text-[#123F50] dark:text-[#F5D45E]">{aiStatus.model}</div>
           </div>
         </div>
 
         {!aiStatus.configured && (
-          <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <div className="flex items-start gap-2 rounded-lg border border-[#F5D45E]/70 bg-[#FFF1D6] px-3 py-2.5 text-xs text-[#092D3B] dark:border-[#F5D45E]/40 dark:bg-[#092D3B] dark:text-[#F5D45E]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#123F50] dark:text-[#F5D45E]" />
             <span>Please add your personal Gemini API key in AI Settings to use TRIO AI.</span>
           </div>
         )}
 
         {aiStatus.lastError && (
-          <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+          <div className="flex items-start gap-2 rounded-lg border border-[#F18B72]/70 bg-[#F18B72]/15 px-3 py-2.5 text-xs text-[#092D3B] dark:border-[#F18B72]/50 dark:bg-[#092D3B] dark:text-[#F18B72]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#092D3B] dark:text-[#F18B72]" />
             <span>{aiStatus.lastError}</span>
           </div>
         )}
@@ -303,7 +303,7 @@ export function SettingsPage() {
             <div className="mb-1.5 flex items-center justify-between">
               <label
                 htmlFor="settings-gemini-api-key"
-                className="text-xs font-medium text-slate-700 dark:text-slate-300"
+                className="text-xs font-medium text-[#092D3B] dark:text-[#FFF1D6]"
               >
                 {aiStatus.configured ? 'Update or Replace Gemini API Key' : 'Enter Gemini API Key'}
               </label>
@@ -311,7 +311,7 @@ export function SettingsPage() {
                 href="https://aistudio.google.com/apikey"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-cyan-700 hover:underline dark:text-cyan-300"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#367889] hover:underline dark:text-[#F5D45E]"
               >
                 <span>Get API key</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -334,12 +334,12 @@ export function SettingsPage() {
                 }
                 autoComplete="off"
                 spellCheck="false"
-                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-3.5 pr-10 font-mono text-xs text-slate-900 placeholder-slate-400 focus:border-violet-500 focus:outline-none dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-100 dark:placeholder-slate-500"
+                className="w-full rounded-lg border border-[#367889]/35 bg-white py-2.5 pl-3.5 pr-10 font-mono text-xs text-[#092D3B] placeholder-[#367889]/65 focus:border-[#092D3B] focus:outline-none dark:border-[#367889]/50 dark:bg-[#092D3B] dark:text-[#FFF1D6] dark:placeholder-[#FFF1D6]/45"
               />
               <button
                 type="button"
                 onClick={() => setShowKey((s) => !s)}
-                className="absolute right-2.5 top-2 rounded p-1 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                className="absolute right-2.5 top-2 rounded p-1 text-[#367889] hover:text-[#092D3B] dark:text-[#FFF1D6]/70 dark:hover:text-[#F5D45E]"
                 aria-label={showKey ? 'Hide API key' : 'Show API key'}
                 aria-pressed={showKey}
               >
@@ -354,14 +354,14 @@ export function SettingsPage() {
               aria-live="polite"
               className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs ${
                 feedback.type === 'success'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'
-                  : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
+                  ? 'border-[#367889]/45 bg-[#367889]/12 text-[#092D3B] dark:border-[#367889]/60 dark:bg-[#092D3B] dark:text-[#FFF1D6]'
+                  : 'border-[#F18B72]/70 bg-[#F18B72]/15 text-[#092D3B] dark:border-[#F18B72]/55 dark:bg-[#092D3B] dark:text-[#F18B72]'
               }`}
             >
               {feedback.type === 'success' ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#367889] dark:text-[#F5D45E]" />
               ) : (
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#092D3B] dark:text-[#F18B72]" />
               )}
               <span>{feedback.message}</span>
             </div>
@@ -371,7 +371,7 @@ export function SettingsPage() {
             <button
               type="submit"
               disabled={saving || testing || removing || !apiKeyInput.trim()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-45"
+              className="trio-btn-primary inline-flex items-center gap-1.5 rounded-lg bg-[#123F50] px-4 py-2 text-xs font-semibold text-white hover:bg-[#092D3B] disabled:opacity-45"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{aiStatus.source === 'user' ? 'Replace & Connect Key' : 'Save & Connect Key'}</span>
@@ -381,7 +381,7 @@ export function SettingsPage() {
               type="button"
               disabled={saving || testing || removing || (!apiKeyInput.trim() && !aiStatus.configured)}
               onClick={handleTestConnection}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-4 py-2 text-xs font-medium text-slate-800 hover:border-cyan-500/50 disabled:opacity-45 dark:border-slate-700 dark:bg-[#151e30] dark:text-slate-200"
+              className="trio-btn-secondary inline-flex items-center gap-1.5 rounded-lg border border-[#367889]/35 bg-white px-4 py-2 text-xs font-medium text-[#092D3B] hover:border-[#367889] hover:bg-[#FFF1D6] disabled:opacity-45 dark:border-[#367889]/50 dark:bg-[#092D3B] dark:text-[#FFF1D6]"
             >
               {testing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{apiKeyInput.trim() ? 'Test Entered Key' : 'Test Saved Connection'}</span>
@@ -392,7 +392,7 @@ export function SettingsPage() {
                 type="button"
                 disabled={saving || testing || removing}
                 onClick={handleRemoveKey}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-45 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
+                className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-[#F18B72]/60 bg-[#F18B72]/15 px-3.5 py-2 text-xs font-medium text-[#092D3B] hover:bg-[#F18B72]/25 disabled:opacity-45 dark:border-[#F18B72]/45 dark:bg-[#092D3B] dark:text-[#F18B72] dark:hover:bg-[#F18B72]/15"
               >
                 {removing ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -408,13 +408,13 @@ export function SettingsPage() {
         {/* Per-Agent Model Assignment */}
         <form
           onSubmit={handleSaveModels}
-          className="space-y-4 border-t border-slate-200 pt-5 dark:border-slate-800"
+          className="space-y-4 border-t border-[#367889]/20 pt-5 dark:border-[#367889]/35"
         >
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-semibold text-[#092D3B] dark:text-[#FFF1D6]">
               Gemini Model Assignment
             </h3>
-            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-[#123F50] dark:text-[#FFF1D6]/75">
               Assign Gemini 3.8 Flash, Gemini 3.5 Flash-Lite, or Gemini 4 Hydrogen to connection checks and each TRIO agent.
             </p>
           </div>
@@ -423,7 +423,7 @@ export function SettingsPage() {
             <div>
               <label
                 htmlFor="settings-default-model"
-                className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
+                className="mb-1 block text-xs font-medium text-[#092D3B] dark:text-[#FFF1D6]"
               >
                 Default / Test Model
               </label>
@@ -433,7 +433,7 @@ export function SettingsPage() {
                 onChange={(e) =>
                   setModelPrefs((p) => ({ ...p, defaultModel: e.target.value }))
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-100"
+                className="w-full rounded-lg border border-[#367889]/35 bg-white px-3 py-2 text-xs text-[#092D3B] dark:border-[#367889]/45 dark:bg-[#092D3B] dark:text-[#FFF1D6]"
               >
                 {models.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -446,7 +446,7 @@ export function SettingsPage() {
             <div>
               <label
                 htmlFor="settings-mastermind-model"
-                className="mb-1 block text-xs font-medium text-violet-700 dark:text-violet-300"
+                className="mb-1 block text-xs font-medium text-[#123F50] dark:text-[#F5D45E]"
               >
                 Agent 1 — Mastermind
               </label>
@@ -456,7 +456,7 @@ export function SettingsPage() {
                 onChange={(e) =>
                   setModelPrefs((p) => ({ ...p, mastermind: e.target.value }))
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-100"
+                className="w-full rounded-lg border border-[#367889]/35 bg-white px-3 py-2 text-xs text-[#092D3B] dark:border-[#367889]/45 dark:bg-[#092D3B] dark:text-[#FFF1D6]"
               >
                 {models.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -469,7 +469,7 @@ export function SettingsPage() {
             <div>
               <label
                 htmlFor="settings-workhorse-model"
-                className="mb-1 block text-xs font-medium text-blue-700 dark:text-blue-300"
+                className="mb-1 block text-xs font-medium text-[#367889] dark:text-[#FFF1D6]"
               >
                 Agent 2 — Workhorse
               </label>
@@ -479,7 +479,7 @@ export function SettingsPage() {
                 onChange={(e) =>
                   setModelPrefs((p) => ({ ...p, workhorse: e.target.value }))
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-100"
+                className="w-full rounded-lg border border-[#367889]/35 bg-white px-3 py-2 text-xs text-[#092D3B] dark:border-[#367889]/45 dark:bg-[#092D3B] dark:text-[#FFF1D6]"
               >
                 {models.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -492,7 +492,7 @@ export function SettingsPage() {
             <div>
               <label
                 htmlFor="settings-devils-advocate-model"
-                className="mb-1 block text-xs font-medium text-cyan-700 dark:text-cyan-300"
+                className="mb-1 block text-xs font-medium text-[#092D3B] dark:text-[#F18B72]"
               >
                 Agent 3 — Devil's Advocate
               </label>
@@ -502,7 +502,7 @@ export function SettingsPage() {
                 onChange={(e) =>
                   setModelPrefs((p) => ({ ...p, devilsAdvocate: e.target.value }))
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-100"
+                className="w-full rounded-lg border border-[#367889]/35 bg-white px-3 py-2 text-xs text-[#092D3B] dark:border-[#367889]/45 dark:bg-[#092D3B] dark:text-[#FFF1D6]"
               >
                 {models.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -516,7 +516,7 @@ export function SettingsPage() {
           <button
             type="submit"
             disabled={savingModels}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-4 py-2 text-xs font-medium text-slate-800 hover:border-violet-500/50 disabled:opacity-50 dark:border-slate-700 dark:bg-[#151e30] dark:text-slate-200"
+            className="trio-btn-secondary inline-flex items-center gap-1.5 rounded-lg border border-[#367889]/35 bg-white px-4 py-2 text-xs font-medium text-[#092D3B] hover:border-[#367889] hover:bg-[#FFF1D6] disabled:opacity-50 dark:border-[#367889]/50 dark:bg-[#092D3B] dark:text-[#FFF1D6]"
           >
             {savingModels && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             <span>Save Model Preferences</span>
@@ -526,43 +526,43 @@ export function SettingsPage() {
 
       {/* System Status & Security Guarantees */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800/80 dark:bg-[#101727]">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <Server className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+        <div className="trio-card rounded-xl border border-[#367889]/30 bg-white p-5 dark:border-[#367889]/45 dark:bg-[#123F50]">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-[#092D3B] dark:text-[#FFF1D6]">
+            <Server className="h-4 w-4 text-[#367889] dark:text-[#F5D45E]" />
             <span>Backend REST API</span>
           </div>
           <div className="mt-3 text-xs">
             {healthLoading ? (
-              <span className="text-slate-500 dark:text-slate-400">Checking backend...</span>
+              <span className="text-[#367889] dark:text-[#FFF1D6]/70">Checking backend...</span>
             ) : health ? (
-              <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-300">
-                <CheckCircle2 className="h-4 w-4" /> Connected ({health.service})
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#123F50] dark:text-[#FFF1D6]">
+                <CheckCircle2 className="h-4 w-4 text-[#367889] dark:text-[#F5D45E]" /> Connected ({health.service})
               </span>
             ) : (
-              <span className="font-medium text-rose-600 dark:text-rose-400">Unreachable</span>
+              <span className="font-medium text-[#092D3B] dark:text-[#F18B72]">Unreachable</span>
             )}
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800/80 dark:bg-[#101727]">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+        <div className="trio-card rounded-xl border border-[#367889]/30 bg-white p-5 dark:border-[#367889]/45 dark:bg-[#123F50]">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-[#092D3B] dark:text-[#FFF1D6]">
+            <ShieldCheck className="h-4 w-4 text-[#367889] dark:text-[#F5D45E]" />
             <span>Key Security Architecture</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-            Keys are encrypted with AES-256-GCM on the server using <code className="rounded bg-slate-100 px-1 py-0.5 text-slate-800 dark:bg-[#0b111d] dark:text-slate-300">KEY_ENCRYPTION_SECRET</code>, never stored in browser storage, and never returned unmasked.
+          <p className="mt-2 text-xs leading-relaxed text-[#123F50] dark:text-[#FFF1D6]/75">
+            Keys are encrypted with AES-256-GCM on the server using <code className="rounded bg-[#FFF1D6] px-1 py-0.5 text-[#092D3B] dark:bg-[#092D3B] dark:text-[#F5D45E]">KEY_ENCRYPTION_SECRET</code>, never stored in browser storage, and never returned unmasked.
           </p>
         </div>
       </div>
 
-      <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 text-xs text-slate-700 dark:border-slate-800/80 dark:bg-[#101727] dark:text-slate-300">
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+      <div className="trio-card space-y-2 rounded-xl border border-[#367889]/30 bg-white p-5 text-xs text-[#123F50] dark:border-[#367889]/45 dark:bg-[#123F50] dark:text-[#FFF1D6]/85">
+        <h3 className="text-sm font-semibold text-[#092D3B] dark:text-[#FFF1D6]">
           Bring Your Own Key (BYOK) Isolation Policy
         </h3>
-        <p className="text-slate-600 dark:text-slate-400">
-          TRIO AI enforces strict per-user key isolation. Every Firebase user must save their own personal Gemini API key above; no global or shared environment key is used across user accounts. Backend configuration (<code className="rounded bg-slate-100 px-1 py-0.5 text-slate-800 dark:bg-[#0b111d] dark:text-slate-200">backend/.env</code>) only controls server encryption & default models:
+        <p className="text-[#123F50] dark:text-[#FFF1D6]/75">
+          TRIO AI enforces strict per-user key isolation. Every Firebase user must save their own personal Gemini API key above; no global or shared environment key is used across user accounts. Backend configuration (<code className="rounded bg-[#FFF1D6] px-1 py-0.5 text-[#092D3B] dark:bg-[#092D3B] dark:text-[#F5D45E]">backend/.env</code>) only controls server encryption & default models:
         </p>
-        <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 p-3 font-mono text-[11px] text-cyan-300 dark:border-slate-800 dark:bg-[#0b111d]">
+        <pre className="overflow-x-auto rounded-lg border border-[#367889]/35 bg-[#092D3B] p-3 font-mono text-[11px] text-[#FFF1D6] dark:border-[#367889]/45 dark:bg-[#092D3B]">
 {`PORT=5000
 FRONTEND_URL=http://localhost:5173
 GEMINI_MODEL=gemini-4-hydrogen

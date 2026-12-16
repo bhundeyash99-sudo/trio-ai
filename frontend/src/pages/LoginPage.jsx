@@ -5,6 +5,7 @@ import { AuthLayout } from '../components/auth/AuthLayout.jsx';
 import { GoogleAuthButton } from '../components/auth/GoogleAuthButton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getFirebaseAuthErrorMessage } from '../utils/firebaseAuthErrors.js';
+import './LoginPage.css';
 
 export function LoginPage() {
   const { login, loginWithGoogle } = useAuth();
@@ -70,13 +71,14 @@ export function LoginPage() {
     <AuthLayout
       title="Welcome back"
       subtitle="Sign in to your TRIO AI event planning workspace."
+      shellClassName="trio-login-luxury"
     >
       {error && (
         <div
           role="alert"
-          className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-3 text-xs text-rose-200"
+          className="mb-5 flex items-start gap-2.5 rounded-xl border border-[#F18B72]/70 bg-[#F18B72]/15 px-3.5 py-3 text-xs text-[#092D3B]"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#092D3B]" />
           <span>{error}</span>
         </div>
       )}
@@ -85,12 +87,12 @@ export function LoginPage() {
         <div>
           <label
             htmlFor="login-email"
-            className="mb-1.5 block text-xs font-medium text-slate-300"
+            className="mb-1.5 block text-xs font-medium text-[#092D3B]"
           >
             Email address
           </label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#367889]" />
             <input
               id="login-email"
               type="email"
@@ -99,7 +101,7 @@ export function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               disabled={isBusy}
               placeholder="you@company.com"
-              className="w-full rounded-xl border border-slate-800 bg-[#080d1a] py-2.5 pl-10 pr-3.5 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-violet-500 focus:outline-none disabled:opacity-60"
+              className="w-full rounded-xl border border-[#367889]/35 bg-white py-2.5 pl-10 pr-3.5 text-sm text-[#092D3B] placeholder:text-[#367889]/70 transition-colors focus:border-[#123F50] focus:ring-2 focus:ring-[#367889]/20 focus:outline-none disabled:opacity-60"
             />
           </div>
         </div>
@@ -108,19 +110,19 @@ export function LoginPage() {
           <div className="mb-1.5 flex items-center justify-between">
             <label
               htmlFor="login-password"
-              className="block text-xs font-medium text-slate-300"
+              className="block text-xs font-medium text-[#092D3B]"
             >
               Password
             </label>
             <Link
               to="/forgot-password"
-              className="text-xs font-medium text-violet-400 transition-colors hover:text-violet-300"
+              className="text-xs font-medium text-[#367889] transition-colors hover:text-[#092D3B] hover:underline"
             >
               Forgot password?
             </Link>
           </div>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#367889]" />
             <input
               id="login-password"
               type={showPassword ? 'text' : 'password'}
@@ -129,14 +131,14 @@ export function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               disabled={isBusy}
               placeholder="Enter your password"
-              className="w-full rounded-xl border border-slate-800 bg-[#080d1a] py-2.5 pl-10 pr-10 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-violet-500 focus:outline-none disabled:opacity-60"
+              className="w-full rounded-xl border border-[#367889]/35 bg-white py-2.5 pl-10 pr-10 text-sm text-[#092D3B] placeholder:text-[#367889]/70 transition-colors focus:border-[#123F50] focus:ring-2 focus:ring-[#367889]/20 focus:outline-none disabled:opacity-60"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               disabled={isBusy}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition-colors hover:text-slate-200"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#367889] transition-colors hover:text-[#092D3B]"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -144,13 +146,13 @@ export function LoginPage() {
         </div>
 
         <div className="flex items-center justify-between pt-0.5">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-400 select-none">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#123F50] select-none">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
               disabled={isBusy}
-              className="h-3.5 w-3.5 rounded border-slate-700 bg-[#080d1a] text-violet-600 focus:ring-violet-500"
+              className="h-3.5 w-3.5 rounded border-[#367889]/50 bg-white accent-[#123F50]"
             />
             <span>Remember me on this device</span>
           </label>
@@ -159,7 +161,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={isBusy}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/20 transition-all hover:bg-violet-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#123F50] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#092D3B]/25 transition-all hover:bg-[#092D3B] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
@@ -167,11 +169,11 @@ export function LoginPage() {
       </form>
 
       <div className="my-5 flex items-center gap-3">
-        <div className="h-px flex-1 bg-slate-800" />
-        <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+        <div className="h-px flex-1 bg-[#367889]/25" />
+        <span className="text-[11px] font-medium uppercase tracking-wider text-[#367889]">
           or
         </span>
-        <div className="h-px flex-1 bg-slate-800" />
+        <div className="h-px flex-1 bg-[#367889]/25" />
       </div>
 
       <GoogleAuthButton
@@ -180,11 +182,11 @@ export function LoginPage() {
         loading={googleSubmitting}
       />
 
-      <p className="mt-6 text-center text-xs text-slate-400">
+      <p className="mt-6 text-center text-xs text-[#123F50]">
         Don&apos;t have an account?{' '}
         <Link
           to="/register"
-          className="font-semibold text-violet-400 transition-colors hover:text-violet-300"
+          className="font-semibold text-[#123F50] underline decoration-[#367889]/50 underline-offset-2 transition-colors hover:text-[#092D3B]"
         >
           Create an account
         </Link>

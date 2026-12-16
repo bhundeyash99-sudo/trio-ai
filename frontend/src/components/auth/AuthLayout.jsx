@@ -25,9 +25,9 @@ const AGENT_PILLARS = [
   }
 ];
 
-export function AuthLayout({ title, subtitle, children }) {
+export function AuthLayout({ title, subtitle, shellClassName = '', children }) {
   return (
-    <div className="relative flex min-h-screen w-full bg-[#060913] text-slate-100 antialiased selection:bg-violet-500/30 selection:text-violet-100">
+    <div className={`relative flex min-h-screen w-full bg-[#060913] text-slate-100 antialiased selection:bg-violet-500/30 selection:text-violet-100 ${shellClassName}`}>
       {/* Ambient background gradients */}
       <div
         aria-hidden="true"

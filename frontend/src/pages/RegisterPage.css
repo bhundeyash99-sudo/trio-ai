@@ -1,0 +1,173 @@
+/* TRIO AI — Luxury Teal Theme scoped strictly to the Create Your Account page (/register).
+ * Keeps Welcome Back (/login), Forgot Password (/forgot-password), and all workspace pages untouched.
+ */
+
+.trio-register-luxury {
+  background-color: #fff6e5;
+  background-image:
+    radial-gradient(640px 420px at 88% 12%, rgba(54, 120, 137, 0.1), transparent 70%),
+    radial-gradient(520px 380px at 62% 90%, rgba(245, 212, 94, 0.18), transparent 70%);
+  color: #092d3b;
+}
+
+.trio-register-luxury ::selection {
+  background-color: rgba(245, 212, 94, 0.45);
+  color: #092d3b;
+}
+
+/* Re-tint ambient background accents inside .trio-register-luxury */
+.trio-register-luxury > div[aria-hidden="true"] > div:nth-child(1) {
+  background-color: rgba(54, 120, 137, 0.14);
+}
+
+.trio-register-luxury > div[aria-hidden="true"] > div:nth-child(2) {
+  background-color: rgba(241, 139, 114, 0.14);
+}
+
+.trio-register-luxury > div[aria-hidden="true"] > div:nth-child(3) {
+  background-image: radial-gradient(rgba(9, 45, 59, 0.06) 1px, transparent 1px);
+}
+
+/* Left Brand & Three Agents Showcase Panel — Rich Dark Teal + Flowing Wave */
+.trio-register-luxury > aside {
+  border-color: rgba(54, 120, 137, 0.35);
+  background-color: #092d3b;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 900' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='rwv1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23367889' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%23123F50' stop-opacity='0.06'/%3E%3C/linearGradient%3E%3ClinearGradient id='rwv2' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23F5D45E' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%23F18B72' stop-opacity='0.16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,560 C160,640 380,480 600,590 L600,900 L0,900 Z' fill='url(%23rwv1)'/%3E%3Cpath d='M0,700 C210,770 420,640 600,720 L600,900 L0,900 Z' fill='url(%23rwv2)'/%3E%3Cpath d='M0,620 C190,690 390,545 600,645' fill='none' stroke='%23FFF1D6' stroke-opacity='0.14' stroke-width='1.5'/%3E%3C/svg%3E"),
+    linear-gradient(155deg, #092d3b 0%, #123f50 58%, #092d3b 100%);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.trio-register-luxury > aside > div:first-child > div:first-child {
+  border-color: rgba(245, 212, 94, 0.45);
+  background-color: #123f50;
+  color: #f5d45e;
+  box-shadow: inset 0 1px 0 rgba(255, 241, 214, 0.14);
+}
+
+.trio-register-luxury > aside > div:first-child > div:last-child > div:last-child {
+  color: rgba(255, 241, 214, 0.78);
+}
+
+.trio-register-luxury > aside > div:nth-child(2) > div:first-child {
+  border-color: rgba(245, 212, 94, 0.45);
+  background-color: rgba(18, 63, 80, 0.85);
+  color: #fff1d6;
+}
+
+.trio-register-luxury > aside > div:nth-child(2) > div:first-child > span:first-child {
+  background-color: #f5d45e;
+}
+
+.trio-register-luxury > aside h1 {
+  color: #ffffff;
+}
+
+.trio-register-luxury > aside h1 > span {
+  color: #fff1d6;
+}
+
+.trio-register-luxury > aside > div:nth-child(2) > p {
+  color: rgba(255, 241, 214, 0.82);
+}
+
+/* Three Agent Pillar Cards on the Left Panel */
+.trio-register-luxury > aside > div:nth-child(2) > div:last-child > div {
+  border-color: rgba(54, 120, 137, 0.45);
+  background-color: rgba(18, 63, 80, 0.82);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.24);
+}
+
+.trio-register-luxury > aside > div:nth-child(2) > div:last-child > div:hover {
+  border-color: rgba(245, 212, 94, 0.5);
+}
+
+.trio-register-luxury > aside > div:nth-child(2) > div:last-child > div:nth-child(1) > div:first-child {
+  border-color: rgba(54, 120, 137, 0.65);
+  background-color: rgba(54, 120, 137, 0.28);
+  color: #fff1d6;
+}
+
+.trio-register-luxury > aside > div:nth-child(2) > div:last-child > div:nth-child(2) > div:first-child {
+  border-color: rgba(245, 212, 94, 0.55);
+  background-color: rgba(245, 212, 94, 0.2);
+  color: #f5d45e;
+}
+
+.trio-register-luxury > aside > div:nth-child(2) > div:last-child > div:nth-child(3) > div:first-child {
+  border-color: rgba(241, 139, 114, 0.55);
+  background-color: rgba(241, 139, 114, 0.2);
+  color: #f18b72;
+}
+
+.trio-register-luxury > aside > div:nth-child(2) > div:last-child > div div.min-w-0 span.text-slate-100 {
+  color: #ffffff;
+}
+
+.trio-register-luxury > aside > div:nth-child(2) > div:last-child > div div.min-w-0 span.text-slate-500 {
+  color: rgba(245, 212, 94, 0.85);
+}
+
+.trio-register-luxury > aside > div:nth-child(2) > div:last-child > div p {
+  color: rgba(255, 241, 214, 0.78);
+}
+
+.trio-register-luxury > aside > div:last-child {
+  color: rgba(255, 241, 214, 0.68);
+}
+
+/* Mobile Header on Small Viewports */
+.trio-register-luxury > main > div:first-child > div:first-child {
+  border-color: rgba(245, 212, 94, 0.45);
+  background-color: #123f50;
+  color: #f5d45e;
+}
+
+.trio-register-luxury > main > div:first-child > div:last-child > div:first-child {
+  color: #092d3b;
+}
+
+.trio-register-luxury > main > div:first-child > div:last-child > div:last-child {
+  color: #367889;
+}
+
+/* Right Create Account Card — White & Warm Cream with Decorative Wave Accent */
+.trio-register-luxury > main > div:nth-child(2) {
+  border-color: rgba(54, 120, 137, 0.3);
+  background-color: #ffffff;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 160' preserveAspectRatio='none'%3E%3Cpath d='M210,160 C295,126 370,84 440,70 L440,160 Z' fill='%23367889' fill-opacity='0.06'/%3E%3Cpath d='M275,160 C335,136 390,108 440,98 L440,160 Z' fill='%23F5D45E' fill-opacity='0.14'/%3E%3Cpath d='M330,160 C372,144 408,126 440,120 L440,160 Z' fill='%23F18B72' fill-opacity='0.12'/%3E%3C/svg%3E"),
+    linear-gradient(165deg, #ffffff 0%, #fffbf2 68%, #fff1d6 100%);
+  background-repeat: no-repeat;
+  background-position: bottom right, 0 0;
+  background-size: 100% 34%, 100% 100%;
+  box-shadow:
+    0 4px 12px -2px rgba(9, 45, 59, 0.08),
+    0 20px 44px -16px rgba(9, 45, 59, 0.18);
+}
+
+.trio-register-luxury > main > div:nth-child(2) h2 {
+  color: #092d3b;
+}
+
+.trio-register-luxury > main > div:nth-child(2) > div:first-child > p {
+  color: #123f50;
+}
+
+/* Google Sign-up Button inside Create Account Card */
+.trio-register-luxury > main > div:nth-child(2) button[type="button"]:not([aria-label]) {
+  border-color: rgba(54, 120, 137, 0.35);
+  background-color: #ffffff;
+  color: #092d3b;
+  box-shadow: 0 1px 2px rgba(9, 45, 59, 0.05);
+}
+
+.trio-register-luxury > main > div:nth-child(2) button[type="button"]:not([aria-label]):hover:not(:disabled) {
+  border-color: #367889;
+  background-color: #fff1d6;
+}
+
+.trio-register-luxury > main > p:last-child {
+  color: #367889;
+}

@@ -6,12 +6,19 @@
 
 BEGIN;
 
--- 1. Unschedule cron sweep if configured
-SELECT cron.unschedule('trio-agent-worker-sweep')
-WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'trio-agent-worker-sweep');
+-- 1. Unschedule cron sweep safely even if pg_cron was never enabled
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'cron') THEN
+    IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'trio-agent-worker-sweep') THEN
+      PERFORM cron.unschedule('trio-agent-worker-sweep');
+    END IF;
+  END IF;
+END $$;
 
 -- 2. Drop queue & rate-limit RPC wrappers
 DROP FUNCTION IF EXISTS public.trio_enqueue_agent_stage(TEXT, TEXT, TEXT, TEXT, INTEGER, INTEGER);
+DROP FUNCTION IF EXISTS public.trio_claim_pipeline_stage(TEXT, TEXT, TEXT, INTEGER, TEXT, INTEGER);
 DROP FUNCTION IF EXISTS public.trio_read_agent_stages(INTEGER, INTEGER);
 DROP FUNCTION IF EXISTS public.trio_ack_agent_stage(BIGINT, BOOLEAN);
 DROP FUNCTION IF EXISTS public.trio_recover_stalled_jobs();

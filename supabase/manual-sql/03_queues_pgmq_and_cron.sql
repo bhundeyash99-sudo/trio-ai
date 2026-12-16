@@ -67,10 +67,45 @@ BEGIN
   SET last_msg_id = v_msg_id,
       current_stage = p_stage,
       cycle = p_cycle,
+      worker_lock_id = NULL,
       stage_lease_until = NOW() + INTERVAL '90 seconds'
   WHERE id = p_job_id AND user_id = p_user_id;
 
   RETURN v_msg_id;
+END;
+$$;
+
+-- Atomic stage lock claim (only ONE worker may claim a stage until lease expires)
+CREATE OR REPLACE FUNCTION public.trio_claim_pipeline_stage(
+  p_job_id TEXT,
+  p_user_id TEXT,
+  p_stage TEXT,
+  p_cycle INTEGER,
+  p_lock_id TEXT,
+  p_lease_seconds INTEGER DEFAULT 90
+)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  UPDATE public.agent_pipeline_jobs
+  SET worker_lock_id = p_lock_id,
+      locked_at = NOW(),
+      stage_lease_until = NOW() + make_interval(secs => p_lease_seconds)
+  WHERE id = p_job_id
+    AND user_id = p_user_id
+    AND current_stage = p_stage
+    AND cycle = p_cycle
+    AND status IN ('queued', 'running')
+    AND (
+      worker_lock_id IS NULL
+      OR stage_lease_until IS NULL
+      OR stage_lease_until < NOW()
+    );
+
+  RETURN FOUND;
 END;
 $$;
 
@@ -124,8 +159,11 @@ DECLARE
   v_job RECORD;
   v_recovered INTEGER := 0;
 BEGIN
+  -- Prune expired rate-limit windows to prevent unbounded growth
+  DELETE FROM public.api_rate_limits WHERE window_start < NOW() - INTERVAL '2 hours';
+
   FOR v_job IN
-    SELECT id, event_id, user_id, current_stage, cycle, attempts, max_attempts
+    SELECT id, event_id, user_id, current_stage, cycle, attempts, max_attempts, last_msg_id
     FROM public.agent_pipeline_jobs
     WHERE status IN ('queued', 'running')
       AND stage_lease_until IS NOT NULL
@@ -137,11 +175,21 @@ BEGIN
       UPDATE public.agent_pipeline_jobs
       SET status = 'failed',
           current_stage = 'failed',
+          worker_lock_id = NULL,
+          stage_lease_until = NULL,
           last_error = jsonb_build_object(
             'code', 'STAGE_MAX_RETRIES_EXCEEDED',
             'message', 'Agent pipeline exceeded maximum recovery retries after worker lease expiry.'
           )
       WHERE id = v_job.id;
+
+      IF v_job.last_msg_id IS NOT NULL THEN
+        BEGIN
+          PERFORM pgmq.archive('trio_agent_stages', v_job.last_msg_id);
+        EXCEPTION WHEN OTHERS THEN
+          NULL;
+        END;
+      END IF;
 
       UPDATE public.events
       SET pipeline_status = 'failed',
@@ -153,6 +201,7 @@ BEGIN
     ELSE
       UPDATE public.agent_pipeline_jobs
       SET attempts = attempts + 1,
+          worker_lock_id = NULL,
           stage_lease_until = NOW() + INTERVAL '90 seconds'
       WHERE id = v_job.id;
 
@@ -169,6 +218,7 @@ $$;
 
 REVOKE ALL ON FUNCTION
   public.trio_enqueue_agent_stage(TEXT, TEXT, TEXT, TEXT, INTEGER, INTEGER),
+  public.trio_claim_pipeline_stage(TEXT, TEXT, TEXT, INTEGER, TEXT, INTEGER),
   public.trio_read_agent_stages(INTEGER, INTEGER),
   public.trio_ack_agent_stage(BIGINT, BOOLEAN),
   public.trio_recover_stalled_jobs()
@@ -176,6 +226,7 @@ FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION
   public.trio_enqueue_agent_stage(TEXT, TEXT, TEXT, TEXT, INTEGER, INTEGER),
+  public.trio_claim_pipeline_stage(TEXT, TEXT, TEXT, INTEGER, TEXT, INTEGER),
   public.trio_read_agent_stages(INTEGER, INTEGER),
   public.trio_ack_agent_stage(BIGINT, BOOLEAN),
   public.trio_recover_stalled_jobs()

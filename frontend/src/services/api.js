@@ -1,12 +1,44 @@
+function readViteEnv(name) {
+  return typeof import.meta !== 'undefined' && import.meta.env
+    ? (import.meta.env[name] || '').trim()
+    : '';
+}
+
 function resolveApiBase() {
-  const viteApiUrl =
-    typeof import.meta !== 'undefined' && import.meta.env
-      ? import.meta.env.VITE_API_URL
-      : '';
-  const raw = (viteApiUrl || '').trim().replace(/\/+$/, '');
+  const raw = readViteEnv('VITE_API_URL').replace(/\/+$/, '');
   if (!raw) return '/api';
   if (raw === '/api' || raw.endsWith('/api')) return raw;
   return `${raw}/api`;
+}
+
+export function buildRequestUrl(
+  path,
+  {
+    supabaseFunctionsUrl = readViteEnv('VITE_SUPABASE_FUNCTIONS_URL'),
+    apiBase = API_BASE
+  } = {}
+) {
+  const fnBase = (supabaseFunctionsUrl || '').trim().replace(/\/+$/, '');
+  if (!fnBase) {
+    return `${apiBase}${path}`;
+  }
+
+  if (path === '/health') return `${fnBase}/health`;
+  if (path.startsWith('/ai/')) {
+    return `${fnBase}/ai-config/${path.slice('/ai/'.length)}`;
+  }
+  if (path === '/events/generate') {
+    return `${fnBase}/events-pipeline-start/generate`;
+  }
+  const reviseMatch = path.match(/^\/events\/([^/]+)\/revise$/);
+  if (reviseMatch) {
+    return `${fnBase}/events-pipeline-start/revise/${reviseMatch[1]}`;
+  }
+  const selectMatch = path.match(/^\/events\/([^/]+)\/schedule\/select$/);
+  if (selectMatch) {
+    return `${fnBase}/events-schedule-select/${selectMatch[1]}`;
+  }
+  return `${fnBase}${path}`;
 }
 
 const API_BASE = resolveApiBase();
@@ -68,10 +100,17 @@ async function executeFetch(path, options = {}) {
       }
     }
 
-    const res = await fetch(`${API_BASE}${path}`, {
+    const supabaseAnonKey = readViteEnv('VITE_SUPABASE_ANON_KEY');
+    const supabaseGatewayHeaders =
+      readViteEnv('VITE_SUPABASE_FUNCTIONS_URL') && supabaseAnonKey
+        ? { apikey: supabaseAnonKey }
+        : {};
+
+    const res = await fetch(buildRequestUrl(path), {
       ...restOptions,
       headers: {
         'Content-Type': 'application/json',
+        ...supabaseGatewayHeaders,
         ...authHeader,
         ...(customHeaders || {})
       },

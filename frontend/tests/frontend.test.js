@@ -15,7 +15,7 @@ import {
 } from '../src/utils/formatters.js';
 import { computeConsecutiveDates } from '../src/utils/dateHelpers.js';
 import { getEventTheme } from '../src/utils/eventTheme.js';
-import { api } from '../src/services/api.js';
+import { api, buildRequestUrl } from '../src/services/api.js';
 
 test('scheduleHelpers sanitize notes, detect transitions, resolve schedule, and count activities', () => {
   assert.equal(
@@ -224,4 +224,23 @@ test('api client deduplicates concurrent GETs, invalidates cache on POST, parses
     globalThis.fetch = originalFetch;
     api.clearCache();
   }
+});
+
+test('buildRequestUrl routes all TRIO AI endpoints cleanly to Supabase Edge Functions with zero Railway URLs', () => {
+  const fnBase = 'https://xyzproj.supabase.co/functions/v1/';
+  assert.equal(buildRequestUrl('/health', { supabaseFunctionsUrl: fnBase }), 'https://xyzproj.supabase.co/functions/v1/health');
+  assert.equal(buildRequestUrl('/ai/status', { supabaseFunctionsUrl: fnBase }), 'https://xyzproj.supabase.co/functions/v1/ai-config/status');
+  assert.equal(buildRequestUrl('/ai/key', { supabaseFunctionsUrl: fnBase }), 'https://xyzproj.supabase.co/functions/v1/ai-config/key');
+  assert.equal(buildRequestUrl('/ai/test', { supabaseFunctionsUrl: fnBase }), 'https://xyzproj.supabase.co/functions/v1/ai-config/test');
+  assert.equal(buildRequestUrl('/ai/models', { supabaseFunctionsUrl: fnBase }), 'https://xyzproj.supabase.co/functions/v1/ai-config/models');
+  assert.equal(buildRequestUrl('/events', { supabaseFunctionsUrl: fnBase }), 'https://xyzproj.supabase.co/functions/v1/events');
+  assert.equal(buildRequestUrl('/events/ev-1', { supabaseFunctionsUrl: fnBase }), 'https://xyzproj.supabase.co/functions/v1/events/ev-1');
+  assert.equal(buildRequestUrl('/events/ev-1/agents', { supabaseFunctionsUrl: fnBase }), 'https://xyzproj.supabase.co/functions/v1/events/ev-1/agents');
+  assert.equal(buildRequestUrl('/events/ev-1/checklist', { supabaseFunctionsUrl: fnBase }), 'https://xyzproj.supabase.co/functions/v1/events/ev-1/checklist');
+  assert.equal(buildRequestUrl('/events/ev-1/budget', { supabaseFunctionsUrl: fnBase }), 'https://xyzproj.supabase.co/functions/v1/events/ev-1/budget');
+  assert.equal(buildRequestUrl('/events/generate', { supabaseFunctionsUrl: fnBase }), 'https://xyzproj.supabase.co/functions/v1/events-pipeline-start/generate');
+  assert.equal(buildRequestUrl('/events/ev-1/revise', { supabaseFunctionsUrl: fnBase }), 'https://xyzproj.supabase.co/functions/v1/events-pipeline-start/revise/ev-1');
+  assert.equal(buildRequestUrl('/events/ev-1/schedule/select', { supabaseFunctionsUrl: fnBase }), 'https://xyzproj.supabase.co/functions/v1/events-schedule-select/ev-1');
+  // Fallback when VITE_SUPABASE_FUNCTIONS_URL is unset preserves local proxy / Express compatibility
+  assert.equal(buildRequestUrl('/events/generate', { supabaseFunctionsUrl: '', apiBase: '/api' }), '/api/events/generate');
 });

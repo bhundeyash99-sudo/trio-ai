@@ -104,6 +104,46 @@ test('extractEventRowColumns preserves Firebase UID ownership and summary fields
   assert.equal(row.verificationStatus, 'VERIFIED');
 });
 
+test('Manual SQL production scripts include audit hardening, atomic claim RPC, and safe cron rollback', async () => {
+  const sql01 = await fs.readFile(
+    path.join(ROOT_DIR, 'supabase/manual-sql/01_schema_and_tables.sql'),
+    'utf-8'
+  );
+  const sql02 = await fs.readFile(
+    path.join(ROOT_DIR, 'supabase/manual-sql/02_rls_and_firebase_auth.sql'),
+    'utf-8'
+  );
+  const sql03 = await fs.readFile(
+    path.join(ROOT_DIR, 'supabase/manual-sql/03_queues_pgmq_and_cron.sql'),
+    'utf-8'
+  );
+  const sql05 = await fs.readFile(
+    path.join(ROOT_DIR, 'supabase/manual-sql/05_rollback.sql'),
+    'utf-8'
+  );
+
+  // 01: partial active-only idempotency index + safe search_path trigger + no pgcrypto re-creation
+  assert.equal(/CREATE EXTENSION IF NOT EXISTS pgcrypto/i.test(sql01), false);
+  assert.ok(sql01.includes("WHERE idempotency_key IS NOT NULL AND status IN ('queued', 'running')"));
+  assert.ok(sql01.includes('SET search_path = public'));
+
+  // 02: safe search_path on firebase_uid() + non-null firebase_uid() checks across policies
+  assert.ok(sql02.includes('SET search_path = public, auth'));
+  assert.ok(sql02.includes('public.firebase_uid() IS NOT NULL'));
+
+  // 03: atomic trio_claim_pipeline_stage RPC restricted to service_role + lock-clearing + archive
+  assert.ok(sql03.includes('CREATE OR REPLACE FUNCTION public.trio_claim_pipeline_stage('));
+  assert.ok(sql03.includes('GRANT EXECUTE ON FUNCTION'));
+  assert.ok(sql03.includes('public.trio_claim_pipeline_stage(TEXT, TEXT, TEXT, INTEGER, TEXT, INTEGER)'));
+  assert.ok(sql03.includes('attempts >= max_attempts') || sql03.includes('v_job.attempts >= v_job.max_attempts'));
+  assert.ok(sql03.includes('pgmq.archive'));
+
+  // 05: safe pg_cron existence check before unschedule + drops trio_claim_pipeline_stage + non-destructive
+  assert.ok(sql05.includes("nspname = 'cron'"));
+  assert.ok(sql05.includes('DROP FUNCTION IF EXISTS public.trio_claim_pipeline_stage'));
+  assert.equal(/DROP TABLE/i.test(sql05), false);
+});
+
 if (process.env.TEST_DATABASE_URL || process.env.SUPABASE_DB_URL) {
   test('Direct PostgreSQL RLS verification executes cleanly against TEST_DATABASE_URL', async () => {
     const testDbUrl = process.env.TEST_DATABASE_URL || process.env.SUPABASE_DB_URL;

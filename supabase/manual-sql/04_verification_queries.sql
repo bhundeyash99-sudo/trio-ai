@@ -44,6 +44,14 @@ WHERE table_schema = 'public'
   AND grantee IN ('anon', 'authenticated');
 -- Expected: Zero privileges for `anon`; `encrypted_api_key` absent from `authenticated` privileges.
 
+-- 4b. Verify atomic stage claim RPC exists
+SELECT proname, prosecdef
+FROM pg_proc p
+JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = 'public'
+  AND p.proname = 'trio_claim_pipeline_stage';
+-- Expected: 1 row with prosecdef = true.
+
 -- 5. Direct Two-User RLS Isolation Test inside ROLLBACK Transaction
 BEGIN;
 
@@ -91,6 +99,14 @@ BEGIN
   IF v_cnt <> 0 THEN
     RAISE EXCEPTION 'RLS CHECK FAILED: User A read quarantined legacy records!';
   END IF;
+
+  BEGIN
+    PERFORM encrypted_api_key FROM public.user_ai_configs LIMIT 1;
+    RAISE EXCEPTION 'RLS CHECK FAILED: authenticated role read encrypted_api_key!';
+  EXCEPTION
+    WHEN insufficient_privilege THEN
+      NULL;
+  END;
 
   RAISE NOTICE 'SUCCESS: All two-user RLS isolation checks passed.';
 END $$;

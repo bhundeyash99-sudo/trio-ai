@@ -7,7 +7,7 @@
 
 BEGIN;
 
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+-- Note: Built-in gen_random_uuid() (PG14+) is used; no pgcrypto extension required.
 
 -- 1. Events Table (Firebase UID ownership via user_id TEXT NOT NULL)
 CREATE TABLE IF NOT EXISTS public.events (
@@ -145,9 +145,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_jobs_one_active_per_event
   ON public.agent_pipeline_jobs (event_id)
   WHERE status IN ('queued', 'running');
 
+DROP INDEX IF EXISTS public.idx_jobs_user_idempotency;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_jobs_user_idempotency
   ON public.agent_pipeline_jobs (user_id, idempotency_key)
-  WHERE idempotency_key IS NOT NULL;
+  WHERE idempotency_key IS NOT NULL AND status IN ('queued', 'running');
 
 CREATE INDEX IF NOT EXISTS idx_jobs_user_status
   ON public.agent_pipeline_jobs (user_id, status, created_at DESC);
@@ -196,6 +197,7 @@ CREATE INDEX IF NOT EXISTS idx_rate_limits_cleanup
 CREATE OR REPLACE FUNCTION public.trio_set_updated_at()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = public
 AS $$
 BEGIN
   NEW.updated_at = NOW();

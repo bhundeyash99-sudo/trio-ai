@@ -13,6 +13,7 @@ CREATE OR REPLACE FUNCTION public.firebase_uid()
 RETURNS TEXT
 LANGUAGE sql
 STABLE
+SET search_path = public, auth
 AS $$
   SELECT NULLIF(trim(COALESCE(auth.jwt() ->> 'sub', '')), '');
 $$;
@@ -82,7 +83,10 @@ REVOKE ALL ON TABLE public.legacy_unowned_events, public.api_rate_limits FROM au
 DROP POLICY IF EXISTS events_select_own ON public.events;
 CREATE POLICY events_select_own ON public.events
   FOR SELECT TO authenticated
-  USING (user_id = (auth.jwt() ->> 'sub'));
+  USING (
+    public.firebase_uid() IS NOT NULL
+    AND user_id = (auth.jwt() ->> 'sub')
+  );
 
 DROP POLICY IF EXISTS events_insert_own ON public.events;
 CREATE POLICY events_insert_own ON public.events
@@ -95,7 +99,10 @@ CREATE POLICY events_insert_own ON public.events
 DROP POLICY IF EXISTS events_update_own ON public.events;
 CREATE POLICY events_update_own ON public.events
   FOR UPDATE TO authenticated
-  USING (user_id = (auth.jwt() ->> 'sub'))
+  USING (
+    public.firebase_uid() IS NOT NULL
+    AND user_id = (auth.jwt() ->> 'sub')
+  )
   WITH CHECK (
     public.firebase_uid() IS NOT NULL
     AND user_id = (auth.jwt() ->> 'sub')
@@ -104,14 +111,18 @@ CREATE POLICY events_update_own ON public.events
 DROP POLICY IF EXISTS events_delete_own ON public.events;
 CREATE POLICY events_delete_own ON public.events
   FOR DELETE TO authenticated
-  USING (user_id = (auth.jwt() ->> 'sub'));
+  USING (
+    public.firebase_uid() IS NOT NULL
+    AND user_id = (auth.jwt() ->> 'sub')
+  );
 
 -- 2. CHECKLIST ITEMS RLS (Enforced by direct UID AND parent event ownership)
 DROP POLICY IF EXISTS checklist_select_own ON public.event_checklist_items;
 CREATE POLICY checklist_select_own ON public.event_checklist_items
   FOR SELECT TO authenticated
   USING (
-    user_id = (auth.jwt() ->> 'sub')
+    public.firebase_uid() IS NOT NULL
+    AND user_id = (auth.jwt() ->> 'sub')
     AND EXISTS (
       SELECT 1 FROM public.events e
       WHERE e.id = event_checklist_items.event_id
@@ -136,7 +147,8 @@ DROP POLICY IF EXISTS checklist_update_own ON public.event_checklist_items;
 CREATE POLICY checklist_update_own ON public.event_checklist_items
   FOR UPDATE TO authenticated
   USING (
-    user_id = (auth.jwt() ->> 'sub')
+    public.firebase_uid() IS NOT NULL
+    AND user_id = (auth.jwt() ->> 'sub')
     AND EXISTS (
       SELECT 1 FROM public.events e
       WHERE e.id = event_checklist_items.event_id
@@ -157,7 +169,8 @@ DROP POLICY IF EXISTS checklist_delete_own ON public.event_checklist_items;
 CREATE POLICY checklist_delete_own ON public.event_checklist_items
   FOR DELETE TO authenticated
   USING (
-    user_id = (auth.jwt() ->> 'sub')
+    public.firebase_uid() IS NOT NULL
+    AND user_id = (auth.jwt() ->> 'sub')
     AND EXISTS (
       SELECT 1 FROM public.events e
       WHERE e.id = event_checklist_items.event_id
@@ -170,7 +183,8 @@ DROP POLICY IF EXISTS logs_select_own ON public.event_execution_logs;
 CREATE POLICY logs_select_own ON public.event_execution_logs
   FOR SELECT TO authenticated
   USING (
-    user_id = (auth.jwt() ->> 'sub')
+    public.firebase_uid() IS NOT NULL
+    AND user_id = (auth.jwt() ->> 'sub')
     AND EXISTS (
       SELECT 1 FROM public.events e
       WHERE e.id = event_execution_logs.event_id
@@ -183,7 +197,8 @@ DROP POLICY IF EXISTS revisions_select_own ON public.event_revision_cycles;
 CREATE POLICY revisions_select_own ON public.event_revision_cycles
   FOR SELECT TO authenticated
   USING (
-    user_id = (auth.jwt() ->> 'sub')
+    public.firebase_uid() IS NOT NULL
+    AND user_id = (auth.jwt() ->> 'sub')
     AND EXISTS (
       SELECT 1 FROM public.events e
       WHERE e.id = event_revision_cycles.event_id
@@ -196,7 +211,8 @@ DROP POLICY IF EXISTS jobs_select_own ON public.agent_pipeline_jobs;
 CREATE POLICY jobs_select_own ON public.agent_pipeline_jobs
   FOR SELECT TO authenticated
   USING (
-    user_id = (auth.jwt() ->> 'sub')
+    public.firebase_uid() IS NOT NULL
+    AND user_id = (auth.jwt() ->> 'sub')
     AND EXISTS (
       SELECT 1 FROM public.events e
       WHERE e.id = agent_pipeline_jobs.event_id
@@ -208,13 +224,22 @@ CREATE POLICY jobs_select_own ON public.agent_pipeline_jobs
 DROP POLICY IF EXISTS ai_configs_select_own ON public.user_ai_configs;
 CREATE POLICY ai_configs_select_own ON public.user_ai_configs
   FOR SELECT TO authenticated
-  USING (user_id = (auth.jwt() ->> 'sub'));
+  USING (
+    public.firebase_uid() IS NOT NULL
+    AND user_id = (auth.jwt() ->> 'sub')
+  );
 
 DROP POLICY IF EXISTS ai_configs_update_own ON public.user_ai_configs;
 CREATE POLICY ai_configs_update_own ON public.user_ai_configs
   FOR UPDATE TO authenticated
-  USING (user_id = (auth.jwt() ->> 'sub'))
-  WITH CHECK (user_id = (auth.jwt() ->> 'sub'));
+  USING (
+    public.firebase_uid() IS NOT NULL
+    AND user_id = (auth.jwt() ->> 'sub')
+  )
+  WITH CHECK (
+    public.firebase_uid() IS NOT NULL
+    AND user_id = (auth.jwt() ->> 'sub')
+  );
 
 -- 7. LEGACY QUARANTINE & RATE LIMIT TABLES: Deny all authenticated/anon client access
 DROP POLICY IF EXISTS legacy_quarantine_deny_all ON public.legacy_unowned_events;

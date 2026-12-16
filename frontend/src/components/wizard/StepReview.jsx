@@ -11,23 +11,25 @@ export function StepReview({ data, onEditStep }) {
   const theme = getEventTheme(data.eventType, data.eventName, isDark);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Review & Generate</h2>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        <h2 className="relative pl-3 text-lg font-semibold tracking-tight text-slate-900 before:absolute before:left-0 before:top-1.5 before:h-4 before:w-1 before:rounded-full before:bg-indigo-600 dark:text-zinc-50 dark:before:bg-indigo-500">
+          Review & Generate
+        </h2>
+        <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
           Verify all event parameters before launching Mastermind, Workhorse, and Devil's Advocate.
         </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         {/* Basic Info */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0b111d]">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-slate-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-200">1. Basic Information</h3>
+        <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-zinc-800">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">1. Basic Information</h3>
             <button
               type="button"
               onClick={() => onEditStep(1)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-violet-600 hover:underline dark:text-violet-400"
+              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
             >
               <Edit3 className="h-3 w-3" /> Edit
             </button>
@@ -57,26 +59,26 @@ export function StepReview({ data, onEditStep }) {
         </div>
 
         {/* Duration */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0b111d]">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-slate-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-200">2. Duration & Consecutive Dates</h3>
+        <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-zinc-800">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">2. Duration & Consecutive Dates</h3>
             <button
               type="button"
               onClick={() => onEditStep(2)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-violet-600 hover:underline dark:text-violet-400"
+              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
             >
               <Edit3 className="h-3 w-3" /> Edit
             </button>
           </div>
           <div className="mt-3 space-y-1.5 text-xs">
-            <div className="text-slate-700 dark:text-slate-300">
-              <span className="text-slate-500 dark:text-slate-400">Duration:</span> {data.durationDays} consecutive day(s)
+            <div className="text-slate-700 dark:text-zinc-300">
+              <span className="text-slate-500 dark:text-zinc-400">Duration:</span> {data.durationDays} consecutive day(s)
             </div>
             <div className="flex flex-wrap gap-1.5 pt-1">
               {dates.map((d, idx) => (
                 <span
                   key={d}
-                  className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-700 dark:border-slate-800 dark:bg-[#101727] dark:text-slate-200"
+                  className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
                 >
                   Day {idx + 1}: {formatDateDisplay(d)}
                 </span>
@@ -86,13 +88,13 @@ export function StepReview({ data, onEditStep }) {
         </div>
 
         {/* Scheduling */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0b111d]">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-slate-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-200">3. Scheduling & Hard Limits</h3>
+        <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-zinc-800">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">3. Scheduling & Hard Limits</h3>
             <button
               type="button"
               onClick={() => onEditStep(3)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-violet-600 hover:underline dark:text-violet-400"
+              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
             >
               <Edit3 className="h-3 w-3" /> Edit
             </button>
@@ -132,13 +134,13 @@ export function StepReview({ data, onEditStep }) {
         </div>
 
         {/* Additional Requirements */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0b111d]">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-slate-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-200">4. Logistics & Rules</h3>
+        <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-zinc-800">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">4. Logistics & Rules</h3>
             <button
               type="button"
               onClick={() => onEditStep(4)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-violet-600 hover:underline dark:text-violet-400"
+              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
             >
               <Edit3 className="h-3 w-3" /> Edit
             </button>
@@ -180,10 +182,10 @@ export function StepReview({ data, onEditStep }) {
         </div>
       </div>
 
-      <div className="flex items-start gap-3 rounded-xl border border-violet-200 bg-violet-50 p-4 text-xs text-violet-900 dark:border-violet-500/20 dark:bg-violet-500/5 dark:text-slate-300">
-        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" />
+      <div className="flex items-start gap-3 rounded-xl border border-indigo-200/80 bg-indigo-50/60 p-4 text-xs text-indigo-950 dark:border-indigo-500/25 dark:bg-indigo-950/25 dark:text-zinc-300">
+        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
         <div>
-          <span className="font-semibold text-slate-900 dark:text-slate-100">What happens when you click Generate:</span>{' '}
+          <span className="font-semibold text-slate-900 dark:text-zinc-100">What happens when you click Generate:</span>{' '}
           Mastermind decomposes the strategy, Workhorse constructs the schedule, budget, and checklist, and Devil's Advocate independently audits the plan before deterministic verification.
         </div>
       </div>

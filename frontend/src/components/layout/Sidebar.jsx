@@ -16,6 +16,7 @@ import {
   X
 } from 'lucide-react';
 import { useEventTheme } from '../../context/EventThemeContext.jsx';
+import './Sidebar.css';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -78,7 +79,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
               onClick={onCloseMobile}
               aria-label={collapsed ? item.label : undefined}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
+                `trio-sidebar-nav-link flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
                     ? 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-200'
                     : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
@@ -105,8 +106,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
       <div className="space-y-2.5 border-t border-slate-200 p-3 dark:border-slate-800/80">
         {!collapsed && (
           <div
-            className="rounded-xl border border-slate-200 bg-slate-50 p-3 transition-colors dark:border-slate-800 dark:bg-[#101727]"
-            style={{ borderColor: activeTheme.softBorder }}
+            className="trio-sidebar-core rounded-xl border bg-slate-50 p-3 transition-colors dark:bg-[#101727]"
           >
             <div className="flex items-center justify-between">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">

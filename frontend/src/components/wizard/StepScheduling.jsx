@@ -37,10 +37,12 @@ export function StepScheduling({ data, onChange, errors }) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Scheduling Preference</h2>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        <h2 className="relative pl-3 text-lg font-semibold tracking-tight text-slate-900 before:absolute before:left-0 before:top-1.5 before:h-4 before:w-1 before:rounded-full before:bg-indigo-600 dark:text-zinc-50 dark:before:bg-indigo-500">
+          Scheduling Preference
+        </h2>
+        <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
           Tell TRIO whether you already have estimated start/finish timings or want TRIO to compute the most practical schedule.
         </p>
       </div>
@@ -51,17 +53,17 @@ export function StepScheduling({ data, onChange, errors }) {
           type="button"
           aria-pressed={data.schedulingMode === 'USER_DEFINED'}
           onClick={() => onChange({ schedulingMode: 'USER_DEFINED' })}
-          className={`rounded-xl border p-4 text-left transition-colors ${
+          className={`rounded-xl border p-4 text-left transition ${
             data.schedulingMode === 'USER_DEFINED'
-              ? 'border-violet-500 bg-violet-50 dark:bg-violet-500/15'
-              : 'border-slate-200 bg-slate-50 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0b111d] dark:hover:border-slate-700'
+              ? 'border-indigo-500 bg-indigo-50/70 shadow-2xs dark:border-indigo-500 dark:bg-indigo-500/15'
+              : 'border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-white dark:border-zinc-800 dark:bg-zinc-950/60 dark:hover:border-zinc-700'
           }`}
         >
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <Clock className="h-4 w-4 text-violet-600 dark:text-violet-400" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-zinc-100">
+            <Clock className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             <span>Option A: I Have Estimated Timings</span>
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-zinc-400">
             Provide your preferred start and finish window. TRIO fits activities inside your window while honoring hard limits.
           </p>
         </button>
@@ -70,24 +72,24 @@ export function StepScheduling({ data, onChange, errors }) {
           type="button"
           aria-pressed={data.schedulingMode === 'TRIO_OPTIMIZED'}
           onClick={() => onChange({ schedulingMode: 'TRIO_OPTIMIZED' })}
-          className={`rounded-xl border p-4 text-left transition-colors ${
+          className={`rounded-xl border p-4 text-left transition ${
             data.schedulingMode === 'TRIO_OPTIMIZED'
-              ? 'border-cyan-500 bg-cyan-50 dark:bg-cyan-500/15'
-              : 'border-slate-200 bg-slate-50 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0b111d] dark:hover:border-slate-700'
+              ? 'border-indigo-500 bg-indigo-50/70 shadow-2xs dark:border-indigo-500 dark:bg-indigo-500/15'
+              : 'border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-white dark:border-zinc-800 dark:bg-zinc-950/60 dark:hover:border-zinc-700'
           }`}
         >
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <Sparkles className="h-4 w-4 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-zinc-100">
+            <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             <span>Option B: Let TRIO Decide</span>
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-zinc-400">
             Set hard boundaries and optional preferences; TRIO calculates optimal start, finish, breaks, and transition buffers.
           </p>
         </button>
       </div>
 
       {/* Clear Distinction Banner */}
-      <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0b111d] sm:grid-cols-2">
+      <div className="grid gap-3 rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60 sm:grid-cols-2">
         <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-3 dark:border-blue-500/20 dark:bg-blue-500/5">
           <div className="text-xs font-semibold text-blue-800 dark:text-blue-300">
             Preferred Timings (Flexible)
@@ -193,31 +195,31 @@ export function StepScheduling({ data, onChange, errors }) {
         </div>
       </div>
 
-      <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+      <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-zinc-300 cursor-pointer">
         <input
           type="checkbox"
           checked={data.preferredTimingsFlexible}
           onChange={(e) => onChange({ preferredTimingsFlexible: e.target.checked })}
-          className="h-4 w-4 rounded border-slate-300 text-violet-600 accent-violet-600 dark:border-slate-700 dark:bg-[#0b111d]"
+          className="h-4 w-4 rounded border-slate-300 text-indigo-600 accent-indigo-600 dark:border-zinc-700 dark:bg-zinc-950"
         />
         <span>Preferred timings are flexible (allow TRIO to suggest slight improvements within hard limits)</span>
       </label>
 
       {/* Per-day overrides */}
-      <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+      <div className="border-t border-slate-100 pt-5 dark:border-zinc-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-medium text-slate-800 dark:text-slate-200">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">
               Different Time Restrictions Per Day
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
               Override earliest/latest permitted hours individually for specific days.
             </p>
           </div>
           <button
             type="button"
             onClick={togglePerDayOverrides}
-            className="h-9 rounded-lg border border-slate-300 bg-slate-100 px-3.5 text-xs font-medium text-slate-800 transition-colors hover:border-violet-500/50 dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-200"
+            className="h-9 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             {hasPerDayOverrides ? 'Use Uniform Hours' : 'Customize Per Day'}
           </button>
@@ -228,7 +230,7 @@ export function StepScheduling({ data, onChange, errors }) {
             {(data.dayRestrictions || []).map((dr) => (
               <div
                 key={dr.dayNumber}
-                className="grid items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-[#0b111d] sm:grid-cols-5"
+                className="grid items-center gap-3 rounded-xl border border-slate-200/90 bg-slate-50/60 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/60 sm:grid-cols-5"
               >
                 <div className="text-xs font-medium text-slate-800 dark:text-slate-200">
                   Day {dr.dayNumber}

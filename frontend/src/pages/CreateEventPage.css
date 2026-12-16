@@ -1,0 +1,344 @@
+/* TRIO AI — Create Event Page Visual Styling
+ * Scoped strictly under .trio-create and :has(.trio-create) so only the
+ * Create Event route (/create) receives these shell/input enhancements.
+ */
+
+.trio-create {
+  accent-color: #4f46e5;
+}
+
+.dark .trio-create {
+  accent-color: #6366f1;
+}
+
+/* Light Mode Canvas, Header, Demo Banner & Sidebar alignment */
+.min-h-screen:has(.trio-create) {
+  background-color: #f8fafc;
+  background-image: none;
+  color: #09090b;
+}
+
+.min-h-screen:has(.trio-create) > div > header {
+  background-color: rgba(255, 255, 255, 0.94);
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 0 rgba(9, 9, 11, 0.03);
+}
+
+.min-h-screen:has(.trio-create) > div > header button[aria-label^="Switch to"] {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  color: #09090b;
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
+}
+
+.min-h-screen:has(.trio-create) > div > header button[aria-label^="Switch to"]:hover {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.min-h-screen:has(.trio-create) > div > header button.rounded-full {
+  background-color: #fffbeb;
+  border-color: rgba(253, 230, 138, 0.9);
+  color: #92400e;
+  box-shadow: 0 1px 2px rgba(217, 119, 6, 0.06);
+}
+
+.min-h-screen:has(.trio-create) > div > header button.rounded-full > span:first-child {
+  background-color: #f59e0b;
+}
+
+.min-h-screen:has(.trio-create) > div > header button.rounded-full:hover {
+  background-color: #fef3c7;
+  border-color: #fcd34d;
+}
+
+.min-h-screen:has(.trio-create) > div > header a[href="/create"] {
+  border-radius: 0.75rem;
+  background-color: #4f46e5;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.08), 0 2px 6px -1px rgba(79, 70, 229, 0.28);
+}
+
+.min-h-screen:has(.trio-create) > div > header a[href="/create"]:hover {
+  background-color: #4338ca;
+}
+
+/* Clean Demo Mode Banner matching Overview / mockup header treatment */
+.min-h-screen:has(.trio-create) > div > div.no-print {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+.min-h-screen:has(.trio-create) > div > div.no-print svg {
+  color: #d97706;
+}
+
+.min-h-screen:has(.trio-create) > div > div.no-print button {
+  border-radius: 0.625rem;
+  background-color: #ffffff;
+  border-color: #c7d2fe;
+  color: #4338ca;
+  box-shadow: 0 1px 2px rgba(79, 70, 229, 0.06);
+}
+
+.min-h-screen:has(.trio-create) > div > div.no-print button:hover {
+  background-color: #eef2ff;
+  border-color: #a5b4fc;
+}
+
+/* Sidebar Surface & Active Create Event Link */
+aside:has(~ div .trio-create) > div > div {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+}
+
+aside:has(~ div .trio-create) > div > div > div:first-child {
+  border-color: #e2e8f0;
+}
+
+aside:has(~ div .trio-create) > div > div > div:first-child > div > div:first-child {
+  background-color: #eef2ff;
+  border-color: #c7d2fe;
+  color: #4f46e5;
+}
+
+aside:has(~ div .trio-create) nav a[aria-current="page"] {
+  background-color: #eef2ff;
+  border-color: #c7d2fe;
+  color: #4338ca;
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 0 #4f46e5, 0 1px 2px rgba(79, 70, 229, 0.06);
+}
+
+aside:has(~ div .trio-create) nav a[aria-current="page"] svg {
+  color: #4f46e5;
+}
+
+aside:has(~ div .trio-create) > div > div > div:last-child {
+  border-color: #e2e8f0;
+}
+
+aside:has(~ div .trio-create) > div > div > div:last-child > div.rounded-xl {
+  background-color: #f8fafc;
+}
+
+aside:has(~ div .trio-create) > div > div > div:last-child > div.rounded-xl span.h-2.w-2 {
+  background-color: #4f46e5 !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+aside:has(~ div .trio-create) > div > div > div:last-child > div.rounded-xl > div:last-child > span {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  color: #09090b;
+}
+
+/* 5-Step Progress Bar: subtle lavender/purple tint + gentle bottom wave */
+.trio-create-stepper {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: #f8f7ff;
+  background-image: linear-gradient(
+    135deg,
+    rgba(245, 243, 255, 0.94) 0%,
+    rgba(238, 242, 255, 0.88) 52%,
+    rgba(248, 250, 252, 0.96) 100%
+  );
+}
+
+.trio-create-stepper::before,
+.trio-create-stepper::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  background-repeat: repeat-x;
+  background-position: 0 bottom;
+  background-size: 50% 100%;
+}
+
+.trio-create-stepper::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 64' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='sw1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%236366f1' stop-opacity='0.03'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,46 C100,36 200,36 300,46 C400,56 500,56 600,46 L600,64 L0,64 Z' fill='url(%23sw1)'/%3E%3C/svg%3E");
+}
+
+.trio-create-stepper::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 64' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='sw2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1' stop-opacity='0.10'/%3E%3Cstop offset='100%25' stop-color='%233b82f6' stop-opacity='0.02'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,50 C100,57 200,57 300,50 C400,43 500,43 600,50 L600,64 L0,64 Z' fill='url(%23sw2)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trio-create-stepper::before {
+    animation: trio-stepper-wave 8.5s linear infinite;
+    will-change: transform;
+  }
+
+  .trio-create-stepper::after {
+    animation: trio-stepper-wave-alt 12s linear infinite;
+    will-change: transform;
+  }
+}
+
+@keyframes trio-stepper-wave {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes trio-stepper-wave-alt {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Slightly richer pastel wave highlight inside Active Event Theme Banner */
+.trio-create-theme-banner {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 120' preserveAspectRatio='none'%3E%3Cpath d='M420,120 C560,78 690,28 900,12 L900,120 Z' fill='%23ffffff' fill-opacity='0.52'/%3E%3Cpath d='M580,120 C700,92 800,52 900,40 L900,120 Z' fill='%23fde68a' fill-opacity='0.34'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, rgba(224, 231, 255, 0.88) 0%, rgba(237, 233, 254, 0.82) 54%, rgba(254, 243, 199, 0.8) 100%);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* Dark Mode Shell & Banner overrides (#09090B bg, #18181B cards, #27272A borders, #6366F1 accent) */
+.dark .min-h-screen:has(.trio-create) {
+  background-color: #09090b;
+  background-image: none;
+  color: #fafafa;
+}
+
+.dark .min-h-screen:has(.trio-create) > div > header {
+  background-color: rgba(9, 9, 11, 0.92);
+  border-color: #27272a;
+  box-shadow: none;
+}
+
+.dark .min-h-screen:has(.trio-create) > div > header button[aria-label^="Switch to"] {
+  background-color: #18181b;
+  border-color: #27272a;
+  color: #fafafa;
+  box-shadow: none;
+}
+
+.dark .min-h-screen:has(.trio-create) > div > header button[aria-label^="Switch to"]:hover {
+  background-color: #27272a;
+  border-color: #3f3f46;
+}
+
+.dark .min-h-screen:has(.trio-create) > div > header button.rounded-full {
+  background-color: #18181b;
+  border-color: #27272a;
+  color: #e4e4e7;
+  box-shadow: none;
+}
+
+.dark .min-h-screen:has(.trio-create) > div > header a[href="/create"] {
+  background-color: #6366f1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.dark .min-h-screen:has(.trio-create) > div > header a[href="/create"]:hover {
+  background-color: #4f46e5;
+}
+
+.dark .min-h-screen:has(.trio-create) > div > div.no-print {
+  background-color: #09090b;
+  border-color: #27272a;
+  color: #a1a1aa;
+}
+
+.dark .min-h-screen:has(.trio-create) > div > div.no-print button {
+  background-color: #18181b;
+  border-color: rgba(99, 102, 241, 0.35);
+  color: #a5b4fc;
+}
+
+.dark .min-h-screen:has(.trio-create) > div > div.no-print button:hover {
+  background-color: rgba(99, 102, 241, 0.14);
+}
+
+.dark aside:has(~ div .trio-create) > div > div {
+  background-color: #09090b;
+  border-color: #27272a;
+}
+
+.dark aside:has(~ div .trio-create) > div > div > div:first-child,
+.dark aside:has(~ div .trio-create) > div > div > div:last-child {
+  border-color: #27272a;
+}
+
+.dark aside:has(~ div .trio-create) > div > div > div:first-child > div > div:first-child {
+  background-color: rgba(99, 102, 241, 0.14);
+  border-color: rgba(99, 102, 241, 0.3);
+  color: #818cf8;
+}
+
+.dark aside:has(~ div .trio-create) nav a[aria-current="page"] {
+  background-color: rgba(99, 102, 241, 0.14);
+  border-color: rgba(99, 102, 241, 0.32);
+  color: #fafafa;
+  box-shadow: inset 2px 0 0 0 #6366f1;
+}
+
+.dark aside:has(~ div .trio-create) nav a[aria-current="page"] svg {
+  color: #818cf8;
+}
+
+.dark aside:has(~ div .trio-create) > div > div > div:last-child > div.rounded-xl {
+  background-color: #18181b;
+}
+
+.dark aside:has(~ div .trio-create) > div > div > div:last-child > div.rounded-xl span.h-2.w-2 {
+  background-color: #6366f1 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+.dark aside:has(~ div .trio-create) > div > div > div:last-child > div.rounded-xl > div:last-child > span {
+  background-color: #09090b;
+  border-color: #27272a;
+  color: #fafafa;
+}
+
+.dark .trio-create-stepper {
+  background-color: #18181b;
+  background-image: linear-gradient(
+    135deg,
+    rgba(79, 70, 229, 0.12) 0%,
+    rgba(24, 24, 27, 0.96) 55%,
+    rgba(109, 40, 217, 0.1) 100%
+  );
+}
+
+.dark .trio-create-stepper::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 64' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='dsw1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6' stop-opacity='0.18'/%3E%3Cstop offset='100%25' stop-color='%236366f1' stop-opacity='0.03'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,46 C100,36 200,36 300,46 C400,56 500,56 600,46 L600,64 L0,64 Z' fill='url(%23dsw1)'/%3E%3C/svg%3E");
+}
+
+.dark .trio-create-stepper::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 64' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='dsw2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23818cf8' stop-opacity='0.13'/%3E%3Cstop offset='100%25' stop-color='%2360a5fa' stop-opacity='0.02'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,50 C100,57 200,57 300,50 C400,43 500,43 600,50 L600,64 L0,64 Z' fill='url(%23dsw2)'/%3E%3C/svg%3E");
+}
+
+.dark .trio-create-theme-banner {
+  background-image: linear-gradient(
+    90deg,
+    rgba(55, 48, 163, 0.44) 0%,
+    rgba(88, 28, 135, 0.34) 55%,
+    rgba(24, 24, 27, 0.92) 100%
+  );
+}
+
+@media (forced-colors: active) {
+  .trio-create-stepper::before,
+  .trio-create-stepper::after {
+    display: none;
+  }
+}

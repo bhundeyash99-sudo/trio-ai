@@ -77,14 +77,14 @@ export function StepRequirements({ data, onChange }) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+        <h2 className="relative pl-3 text-lg font-semibold tracking-tight text-slate-900 before:absolute before:left-0 before:top-1.5 before:h-4 before:w-1 before:rounded-full before:bg-indigo-600 dark:text-zinc-50 dark:before:bg-indigo-500">
           Additional Requirements
         </h2>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
           Provide any known logistics, breaks, fixed-time sessions, or ordering rules for your{' '}
-          <span className="font-medium text-slate-900 dark:text-slate-200">{data.eventType}</span>. Blank optional fields will be estimated automatically.
+          <span className="font-medium text-slate-900 dark:text-zinc-200">{data.eventType}</span>. Blank optional fields will be estimated automatically.
         </p>
       </div>
 
@@ -156,20 +156,20 @@ export function StepRequirements({ data, onChange }) {
       </div>
 
       {/* Required Breaks */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0b111d]">
-        <h3 className="text-sm font-medium text-slate-900 dark:text-slate-200">Required Breaks (minutes)</h3>
+      <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">Required Breaks (minutes)</h3>
         <div className="mt-3 grid gap-3.5 sm:grid-cols-3">
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-[#101727]">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
             <label
               htmlFor="wizard-lunch-break"
-              className="flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-slate-200 cursor-pointer"
+              className="flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-zinc-200 cursor-pointer"
             >
               <input
                 id="wizard-lunch-break"
                 type="checkbox"
                 checked={data.requireLunchBreak}
                 onChange={(e) => onChange({ requireLunchBreak: e.target.checked })}
-                className="h-4 w-4 rounded border-slate-300 accent-violet-600 dark:border-slate-700"
+                className="h-4 w-4 rounded border-slate-300 accent-indigo-600 dark:border-zinc-700"
               />
               Lunch Break
             </label>
@@ -186,17 +186,17 @@ export function StepRequirements({ data, onChange }) {
             />
           </div>
 
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-[#101727]">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
             <label
               htmlFor="wizard-dinner-break"
-              className="flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-slate-200 cursor-pointer"
+              className="flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-zinc-200 cursor-pointer"
             >
               <input
                 id="wizard-dinner-break"
                 type="checkbox"
                 checked={data.requireDinnerBreak}
                 onChange={(e) => onChange({ requireDinnerBreak: e.target.checked })}
-                className="h-4 w-4 rounded border-slate-300 accent-violet-600 dark:border-slate-700"
+                className="h-4 w-4 rounded border-slate-300 accent-indigo-600 dark:border-zinc-700"
               />
               Dinner Break
             </label>
@@ -213,17 +213,17 @@ export function StepRequirements({ data, onChange }) {
             />
           </div>
 
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-[#101727]">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
             <label
               htmlFor="wizard-refreshment-breaks"
-              className="flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-slate-200 cursor-pointer"
+              className="flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-zinc-200 cursor-pointer"
             >
               <input
                 id="wizard-refreshment-breaks"
                 type="checkbox"
                 checked={data.requireRefreshmentBreaks}
                 onChange={(e) => onChange({ requireRefreshmentBreaks: e.target.checked })}
-                className="h-4 w-4 rounded border-slate-300 accent-violet-600 dark:border-slate-700"
+                className="h-4 w-4 rounded border-slate-300 accent-indigo-600 dark:border-zinc-700"
               />
               Refreshments
             </label>
@@ -243,9 +243,9 @@ export function StepRequirements({ data, onChange }) {
       </div>
 
       {/* Fixed-Time Activities */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0b111d]">
-        <h3 className="text-sm font-medium text-slate-900 dark:text-slate-200">Fixed-Time Activities</h3>
-        <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+      <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">Fixed-Time Activities</h3>
+        <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
           Sessions locked to an exact time (e.g. Opening Keynote at 10:00 AM, Award Ceremony at 5:00 PM).
         </p>
 
@@ -295,7 +295,7 @@ export function StepRequirements({ data, onChange }) {
             <button
               type="button"
               onClick={addFixedActivity}
-              className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-violet-600 px-3.5 text-xs font-medium text-white hover:bg-violet-500"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 px-3.5 text-xs font-medium text-white shadow-xs transition hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500"
               aria-label="Add fixed activity"
             >
               <Plus className="h-4 w-4" />
@@ -308,7 +308,7 @@ export function StepRequirements({ data, onChange }) {
             {data.fixedActivities.map((fa, idx) => (
               <div
                 key={fa.id || idx}
-                className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs dark:border-slate-800 dark:bg-[#101727]"
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs shadow-2xs dark:border-zinc-800 dark:bg-zinc-900"
               >
                 <div>
                   <span className="font-medium text-slate-900 dark:text-slate-100">{fa.name}</span>{' '}
@@ -335,8 +335,8 @@ export function StepRequirements({ data, onChange }) {
 
       {/* Known Durations & Sequential Order */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0b111d]">
-          <h3 className="text-sm font-medium text-slate-900 dark:text-slate-200">Known Activity Durations</h3>
+        <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">Known Activity Durations</h3>
           <div className="mt-2.5 grid gap-2 sm:grid-cols-[1fr_92px_auto]">
             <input
               type="text"
@@ -362,7 +362,7 @@ export function StepRequirements({ data, onChange }) {
             <button
               type="button"
               onClick={addKnownDuration}
-              className="h-9 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-800 hover:border-violet-500/50 dark:border-slate-700 dark:bg-[#101727] dark:text-slate-200"
+              className="h-9 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Add
             </button>
@@ -372,7 +372,7 @@ export function StepRequirements({ data, onChange }) {
               {data.knownActivityDurations.map((kd, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-800 dark:border-slate-700 dark:bg-[#101727] dark:text-slate-200"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-800 shadow-2xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                 >
                   {kd.activityName}: {kd.durationMinutes}m
                   <button
@@ -392,8 +392,8 @@ export function StepRequirements({ data, onChange }) {
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0b111d]">
-          <h3 className="text-sm font-medium text-slate-900 dark:text-slate-200">Required Activity Sequence</h3>
+        <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">Required Activity Sequence</h3>
           <div className="mt-2.5 grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto]">
             <input
               type="text"
@@ -413,7 +413,7 @@ export function StepRequirements({ data, onChange }) {
             <button
               type="button"
               onClick={addSequentialRule}
-              className="h-9 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-800 hover:border-violet-500/50 dark:border-slate-700 dark:bg-[#101727] dark:text-slate-200"
+              className="h-9 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Add
             </button>
@@ -423,7 +423,7 @@ export function StepRequirements({ data, onChange }) {
               {data.sequentialRules.map((sr, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-800 dark:border-slate-700 dark:bg-[#101727] dark:text-slate-200"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-800 shadow-2xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                 >
                   {sr.beforeActivity} → {sr.afterActivity}
                   <button
@@ -445,19 +445,19 @@ export function StepRequirements({ data, onChange }) {
       </div>
 
       {/* Parallel Sessions & Resources */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-4 dark:border-slate-800 dark:bg-[#0b111d]">
+      <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 space-y-4 dark:border-zinc-800 dark:bg-zinc-950/60">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+          <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-zinc-300 cursor-pointer">
             <input
               type="checkbox"
               checked={data.allowParallelSessions}
               onChange={(e) => onChange({ allowParallelSessions: e.target.checked })}
-              className="h-4 w-4 rounded border-slate-300 accent-violet-600 dark:border-slate-700"
+              className="h-4 w-4 rounded border-slate-300 accent-indigo-600 dark:border-zinc-700"
             />
             Allow activities to run simultaneously (parallel tracks)
           </label>
           {data.allowParallelSessions && (
-            <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+            <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300">
               <span>Separate parallel tracks:</span>
               <input
                 type="number"
@@ -497,7 +497,7 @@ export function StepRequirements({ data, onChange }) {
             <button
               type="button"
               onClick={addResource}
-              className="h-9 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-800 hover:border-violet-500/50 dark:border-slate-700 dark:bg-[#101727] dark:text-slate-200"
+              className="h-9 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Add Resource
             </button>
@@ -507,7 +507,7 @@ export function StepRequirements({ data, onChange }) {
               {data.availableResources.map((r, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-800 dark:border-slate-700 dark:bg-[#101727] dark:text-slate-200"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-800 shadow-2xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                 >
                   {r}
                   <button

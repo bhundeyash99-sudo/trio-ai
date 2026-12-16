@@ -89,11 +89,11 @@ export function AgentActivityPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="trio-page space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">Logs</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <h1 className="trio-page-title text-xl font-semibold text-slate-900 dark:text-slate-100">Logs</h1>
+          <p className="trio-page-subtitle mt-1 text-sm text-slate-600 dark:text-slate-400">
             Inspect agent execution history, statuses, and audit findings across Mastermind, Workhorse, and Devil's Advocate.
           </p>
         </div>
@@ -114,7 +114,7 @@ export function AgentActivityPage() {
             {selectedEvent && (
               <Link
                 to={`/events/${selectedEvent.id}`}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-violet-700 hover:border-violet-400 dark:border-slate-700 dark:bg-[#101727] dark:text-violet-300 dark:hover:border-violet-500/50"
+                className="trio-btn-secondary rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-violet-700 hover:border-violet-400 dark:border-slate-700 dark:bg-[#101727] dark:text-violet-300 dark:hover:border-violet-500/50"
               >
                 Open Workspace
               </Link>
@@ -126,27 +126,29 @@ export function AgentActivityPage() {
       {error && <ErrorBanner message={error} onDismiss={() => setError('')} />}
 
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#101727] dark:text-slate-400">
+        <div className="trio-card rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#101727] dark:text-slate-400">
           Loading agent telemetry...
         </div>
       ) : !selectedEvent ? (
-        <EmptyState
-          icon={FileText}
-          title="No logs recorded yet"
-          description="Create an event plan to observe multi-agent execution logs between Mastermind, Workhorse, and Devil's Advocate."
-          action={
-            <Link
-              to="/create"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500"
-            >
-              <Plus className="h-3.5 w-3.5" /> Create Event
-            </Link>
-          }
-        />
+        <div className="trio-empty-wrap">
+          <EmptyState
+            icon={FileText}
+            title="No logs recorded yet"
+            description="Create an event plan to observe multi-agent execution logs between Mastermind, Workhorse, and Devil's Advocate."
+            action={
+              <Link
+                to="/create"
+                className="trio-btn-primary inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500"
+              >
+                <Plus className="h-3.5 w-3.5" /> Create Event
+              </Link>
+            }
+          />
+        </div>
       ) : (
         <div className="space-y-4">
           <div
-            className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-xs dark:border-slate-800 dark:bg-[#0f1624]"
+            className="trio-card flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-xs dark:border-slate-800 dark:bg-[#0f1624]"
             style={{ borderColor: activeTheme.softBorder }}
           >
             <span className="font-medium text-slate-800 dark:text-slate-200">

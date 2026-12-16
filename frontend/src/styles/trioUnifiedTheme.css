@@ -1,0 +1,818 @@
+/* TRIO AI — Unified SaaS Design System for Create Event, My Events, Logs, and Website Audits.
+ * Mirrors the approved Overview Dashboard aesthetic across light and dark modes.
+ * Every rule is scoped under .trio-page or :has(.trio-page) so other routes remain untouched.
+ */
+
+.trio-page {
+  --trio-in-oklab: ;
+  --trio-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --trio-accent: #6d28d9;
+  --trio-accent-strong: #5b21b6;
+  --trio-indigo: #4f46e5;
+  --trio-border-light: #dde2ee;
+  --trio-border-violet: #d9d4f1;
+  accent-color: #6d28d9;
+}
+
+.dark .trio-page {
+  --trio-accent: #6366f1;
+  --trio-accent-strong: #818cf8;
+  accent-color: #6366f1;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  .trio-page {
+    --trio-in-oklab: in oklab;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Canvas & Active Sidebar Cohesion (mirrors OverviewPage.css)                */
+/* -------------------------------------------------------------------------- */
+.min-h-screen:has(.trio-page) {
+  background-color: #eef1f7;
+  background-image:
+    radial-gradient(
+      960px 440px at 82% 0%,
+      rgba(124, 58, 237, 0.065),
+      transparent 70%
+    ),
+    radial-gradient(
+      640px 360px at 18% 18%,
+      rgba(79, 70, 229, 0.035),
+      transparent 70%
+    );
+}
+
+aside:has(~ div .trio-page) nav a[aria-current="page"] {
+  background-color: #f3eeff;
+  background-image: linear-gradient(
+    90deg var(--trio-in-oklab, ),
+    #f3eeff 0%,
+    #faf8ff 100%
+  );
+  border-color: #cfc3fb;
+  color: #5b21b6;
+  font-weight: 600;
+  box-shadow:
+    inset 3px 0 0 0 #7c3aed,
+    0 1px 3px rgba(109, 40, 217, 0.09);
+}
+
+aside:has(~ div .trio-page) nav a[aria-current="page"] svg {
+  color: #6d28d9;
+}
+
+/* Dark mode canvas, sidebar & header alignment across all unified pages */
+.dark .min-h-screen:has(.trio-page) {
+  background-color: #09090b;
+  background-image:
+    radial-gradient(
+      900px 420px at 80% -5%,
+      rgba(99, 102, 241, 0.08),
+      transparent 70%
+    );
+}
+
+.dark aside:has(~ div .trio-page) > div,
+.dark aside:has(~ div .trio-overview) > div {
+  background-color: #09090b;
+  border-color: #27272a;
+}
+
+.dark aside:has(~ div .trio-page) > div > div,
+.dark aside:has(~ div .trio-overview) > div > div {
+  border-color: #27272a;
+}
+
+.dark .min-h-screen:has(:is(.trio-page, .trio-overview)) > div > header {
+  background-color: rgba(9, 9, 11, 0.9);
+  border-color: #27272a;
+}
+
+.dark aside:has(~ div .trio-page) nav a[aria-current="page"] {
+  background-color: rgba(99, 102, 241, 0.14);
+  background-image: none;
+  border-color: rgba(99, 102, 241, 0.34);
+  color: #fafafa;
+  box-shadow:
+    inset 3px 0 0 0 #6366f1,
+    0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.dark aside:has(~ div .trio-page) nav a[aria-current="page"] svg {
+  color: #818cf8;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Page Headers & Typography                                                  */
+/* -------------------------------------------------------------------------- */
+.trio-page-title {
+  color: #09090b;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.trio-page-subtitle {
+  color: #475569;
+  text-wrap: pretty;
+}
+
+.trio-theme-pill {
+  background-color: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 4px 12px -4px rgba(109, 40, 217, 0.12);
+}
+
+.dark .trio-page-title {
+  color: #fafafa;
+}
+
+.dark .trio-page-subtitle {
+  color: #a1a1aa;
+}
+
+.dark .trio-theme-pill {
+  background-color: #18181b;
+  color: #fafafa;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Cards, Subcards & KPI Cards                                                */
+/* -------------------------------------------------------------------------- */
+.trio-card {
+  background-color: #ffffff;
+  background-image: linear-gradient(
+    180deg var(--trio-in-oklab),
+    #ffffff 0%,
+    #fcfcfd 100%
+  );
+  border-color: var(--trio-border-light);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 8px 20px -6px rgba(15, 23, 42, 0.08);
+}
+
+.trio-card--accent {
+  background-image:
+    radial-gradient(
+      520px 220px at 96% 2%,
+      rgba(124, 58, 237, 0.075) 0%,
+      rgba(99, 102, 241, 0.02) 52%,
+      transparent 78%
+    ),
+    linear-gradient(
+      180deg var(--trio-in-oklab),
+      #ffffff 0%,
+      #fcfbff 100%
+    );
+  border-color: var(--trio-border-violet);
+  box-shadow:
+    inset 0 3px 0 0 rgba(124, 58, 237, 0.85),
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 10px 28px -8px rgba(15, 23, 42, 0.08),
+    0 14px 32px -14px rgba(109, 40, 217, 0.14);
+}
+
+.trio-subcard {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+a.trio-subcard,
+button.trio-subcard {
+  transition:
+    border-color 180ms var(--trio-ease),
+    background-color 180ms var(--trio-ease),
+    box-shadow 180ms var(--trio-ease);
+}
+
+a.trio-subcard:hover,
+button.trio-subcard:hover {
+  border-color: #c4b5fd;
+  background-color: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 6px 16px -6px rgba(109, 40, 217, 0.12);
+}
+
+.trio-kpi-card {
+  background-color: #ffffff;
+  background-image: linear-gradient(
+    180deg var(--trio-in-oklab),
+    #ffffff 0%,
+    #fcfcfd 100%
+  );
+  border-color: var(--trio-border-light);
+  box-shadow:
+    inset 0 3px 0 0 rgba(124, 58, 237, 0.82),
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 8px 20px -6px rgba(15, 23, 42, 0.08);
+  transition:
+    border-color 180ms var(--trio-ease),
+    box-shadow 180ms var(--trio-ease);
+}
+
+.trio-kpi-card--blue {
+  box-shadow:
+    inset 0 3px 0 0 rgba(59, 130, 246, 0.82),
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 8px 20px -6px rgba(37, 99, 235, 0.08);
+}
+
+.trio-kpi-card--cyan {
+  box-shadow:
+    inset 0 3px 0 0 rgba(6, 182, 212, 0.82),
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 8px 20px -6px rgba(8, 145, 178, 0.08);
+}
+
+.trio-kpi-card--emerald {
+  box-shadow:
+    inset 0 3px 0 0 rgba(16, 185, 129, 0.8),
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 8px 20px -6px rgba(5, 150, 105, 0.08);
+}
+
+.trio-kpi-card:hover {
+  border-color: #cfc3fb;
+  box-shadow:
+    inset 0 3px 0 0 #7c3aed,
+    0 2px 4px rgba(15, 23, 42, 0.06),
+    0 14px 28px -8px rgba(109, 40, 217, 0.16);
+}
+
+.trio-kpi-card--blue:hover {
+  border-color: #bfdbfe;
+  box-shadow:
+    inset 0 3px 0 0 #3b82f6,
+    0 2px 4px rgba(15, 23, 42, 0.06),
+    0 14px 28px -8px rgba(37, 99, 235, 0.14);
+}
+
+.trio-kpi-card--cyan:hover {
+  border-color: #a5f3fc;
+  box-shadow:
+    inset 0 3px 0 0 #06b6d4,
+    0 2px 4px rgba(15, 23, 42, 0.06),
+    0 14px 28px -8px rgba(8, 145, 178, 0.14);
+}
+
+.trio-kpi-card--emerald:hover {
+  border-color: #a7f3d0;
+  box-shadow:
+    inset 0 3px 0 0 #10b981,
+    0 2px 4px rgba(15, 23, 42, 0.06),
+    0 14px 28px -8px rgba(5, 150, 105, 0.14);
+}
+
+.trio-icon-well {
+  background-color: #f3eeff;
+  background-image: linear-gradient(
+    180deg var(--trio-in-oklab),
+    #f6f2ff 0%,
+    #e7deff 100%
+  );
+  border-color: #cfc3fb;
+  color: #6d28d9;
+  box-shadow:
+    0 2px 6px -1px rgba(124, 58, 237, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.dark .trio-card {
+  background-color: #18181b;
+  background-image: none;
+  border-color: #27272a;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 8px 24px -8px rgba(0, 0, 0, 0.45);
+}
+
+.dark .trio-card--accent {
+  background-color: #18181b;
+  background-image: linear-gradient(
+    180deg var(--trio-in-oklab),
+    rgba(99, 102, 241, 0.06) 0%,
+    rgba(24, 24, 27, 0) 40%
+  );
+  border-color: #27272a;
+  box-shadow:
+    inset 0 3px 0 0 rgba(99, 102, 241, 0.85),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 12px 28px -10px rgba(0, 0, 0, 0.55);
+}
+
+.dark .trio-subcard {
+  background-color: #111114;
+  border-color: #27272a;
+  box-shadow: none;
+}
+
+.dark a.trio-subcard:hover,
+.dark button.trio-subcard:hover {
+  background-color: #1c1c21;
+  border-color: rgba(99, 102, 241, 0.5);
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.5);
+}
+
+.dark .trio-kpi-card {
+  background-color: #18181b;
+  background-image: none;
+  border-color: #27272a;
+}
+
+.dark .trio-kpi-card:hover {
+  border-color: rgba(99, 102, 241, 0.5);
+}
+
+.dark .trio-icon-well {
+  background-color: rgba(99, 102, 241, 0.14);
+  background-image: none;
+  border-color: rgba(99, 102, 241, 0.32);
+  color: #a5b4fc;
+  box-shadow: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Interactive Choice Cards (Wizard Presets, Scheduling & Audit Modes)        */
+/* -------------------------------------------------------------------------- */
+.trio-choice-card {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+  transition:
+    border-color 180ms var(--trio-ease),
+    background-color 180ms var(--trio-ease),
+    box-shadow 180ms var(--trio-ease);
+}
+
+.trio-choice-card:hover {
+  background-color: #ffffff;
+  border-color: #c4b5fd;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 6px 16px -6px rgba(109, 40, 217, 0.12);
+}
+
+.trio-choice-card[aria-pressed="true"],
+.trio-choice-card--active {
+  background-color: #f4f0ff;
+  background-image: linear-gradient(
+    180deg var(--trio-in-oklab),
+    #f6f3ff 0%,
+    #ede9fe 100%
+  );
+  border-color: #6d28d9;
+  box-shadow:
+    0 1px 2px rgba(109, 40, 217, 0.08),
+    0 6px 16px -4px rgba(109, 40, 217, 0.18);
+}
+
+.dark .trio-choice-card {
+  background-color: #111114;
+  border-color: #27272a;
+}
+
+.dark .trio-choice-card:hover {
+  background-color: #1c1c21;
+  border-color: #3f3f46;
+}
+
+.dark .trio-choice-card[aria-pressed="true"],
+.dark .trio-choice-card--active {
+  background-color: rgba(99, 102, 241, 0.14);
+  background-image: none;
+  border-color: #6366f1;
+  box-shadow: 0 4px 16px -4px rgba(99, 102, 241, 0.28);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Primary & Secondary Buttons (inset border prevents any layout box delta)   */
+/* -------------------------------------------------------------------------- */
+.trio-btn-primary {
+  background-color: #6d28d9;
+  background-image: linear-gradient(
+    180deg var(--trio-in-oklab),
+    #8447f5 0%,
+    #6d28d9 52%,
+    #5b21b6 100%
+  );
+  color: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgba(76, 29, 149, 0.48),
+    inset 0 1px 0 1px rgba(255, 255, 255, 0.28),
+    0 2px 4px rgba(15, 23, 42, 0.1),
+    0 6px 18px -3px rgba(109, 40, 217, 0.42);
+  transition:
+    background-color 180ms var(--trio-ease),
+    background-image 180ms var(--trio-ease),
+    box-shadow 180ms var(--trio-ease),
+    opacity 180ms var(--trio-ease);
+}
+
+.trio-btn-primary:hover:not(:disabled) {
+  background-color: #5b21b6;
+  background-image: linear-gradient(
+    180deg var(--trio-in-oklab),
+    #7c3aed 0%,
+    #5b21b6 55%,
+    #4c1d95 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(67, 20, 128, 0.6),
+    inset 0 1px 0 1px rgba(255, 255, 255, 0.3),
+    0 3px 6px rgba(15, 23, 42, 0.14),
+    0 10px 24px -4px rgba(109, 40, 217, 0.5);
+}
+
+.trio-btn-primary:active:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 1px rgba(67, 20, 128, 0.65),
+    0 1px 2px rgba(15, 23, 42, 0.14),
+    inset 0 2px 4px rgba(46, 16, 101, 0.28);
+}
+
+.trio-btn-secondary {
+  background-color: #ffffff;
+  border-color: #d1d5db;
+  color: #09090b;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition:
+    background-color 180ms var(--trio-ease),
+    border-color 180ms var(--trio-ease),
+    color 180ms var(--trio-ease),
+    box-shadow 180ms var(--trio-ease);
+}
+
+.trio-btn-secondary:hover:not(:disabled) {
+  background-color: #f8f7ff;
+  border-color: #c4b5fd;
+  color: #5b21b6;
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.06),
+    0 4px 12px -4px rgba(109, 40, 217, 0.14);
+}
+
+.dark .trio-btn-primary {
+  background-color: #4f46e5;
+  background-image: linear-gradient(
+    180deg var(--trio-in-oklab),
+    #6366f1 0%,
+    #4f46e5 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(129, 140, 248, 0.35),
+    inset 0 1px 0 1px rgba(255, 255, 255, 0.16),
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 6px 18px -4px rgba(99, 102, 241, 0.42);
+}
+
+.dark .trio-btn-primary:hover:not(:disabled) {
+  background-color: #4338ca;
+  background-image: linear-gradient(
+    180deg var(--trio-in-oklab),
+    #818cf8 0%,
+    #4f46e5 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(165, 180, 252, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.35),
+    0 10px 24px -4px rgba(99, 102, 241, 0.5);
+}
+
+.dark .trio-btn-secondary {
+  background-color: #18181b;
+  border-color: #27272a;
+  color: #fafafa;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.dark .trio-btn-secondary:hover:not(:disabled) {
+  background-color: #27272a;
+  border-color: #3f3f46;
+  color: #fafafa;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Form Controls (Inputs, Selects, Date/Time Pickers, Textareas, File Input)  */
+/* -------------------------------------------------------------------------- */
+.trio-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.trio-page select,
+.trio-page textarea {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+  color: #09090b;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    inset 0 1px 1px rgba(15, 23, 42, 0.02);
+  transition:
+    border-color 160ms var(--trio-ease),
+    box-shadow 160ms var(--trio-ease),
+    background-color 160ms var(--trio-ease);
+}
+
+.trio-page textarea {
+  resize: vertical;
+}
+
+.trio-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):hover:not(:disabled),
+.trio-page select:hover:not(:disabled),
+.trio-page textarea:hover:not(:disabled) {
+  border-color: #94a3b8;
+}
+
+.trio-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+.trio-page select:focus,
+.trio-page textarea:focus {
+  outline: none;
+  border-color: #6d28d9;
+  box-shadow:
+    0 0 0 3px rgba(124, 58, 237, 0.16),
+    0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.trio-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):user-invalid,
+.trio-page select:user-invalid,
+.trio-page textarea:user-invalid {
+  border-color: #e11d48;
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+}
+
+.trio-page input[type="file"]::file-selector-button {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+  color: #09090b;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition:
+    border-color 160ms var(--trio-ease),
+    background-color 160ms var(--trio-ease);
+}
+
+.trio-page input[type="file"]::file-selector-button:hover {
+  border-color: #a78bfa;
+  background-color: #f5f3ff;
+  color: #5b21b6;
+}
+
+.dark .trio-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.dark .trio-page select,
+.dark .trio-page textarea {
+  background-color: #09090b;
+  border-color: #27272a;
+  color: #fafafa;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.dark .trio-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):hover:not(:disabled),
+.dark .trio-page select:hover:not(:disabled),
+.dark .trio-page textarea:hover:not(:disabled) {
+  border-color: #3f3f46;
+}
+
+.dark .trio-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+.dark .trio-page select:focus,
+.dark .trio-page textarea:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+}
+
+.dark .trio-page input[type="file"]::file-selector-button {
+  background-color: #18181b;
+  border-color: #27272a;
+  color: #fafafa;
+}
+
+.dark .trio-page input[type="file"]::file-selector-button:hover {
+  border-color: #6366f1;
+  background-color: #27272a;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Stepper, Segmented Toggle & Tabs                                           */
+/* -------------------------------------------------------------------------- */
+.trio-stepper-card {
+  background-color: #ffffff;
+  border-color: var(--trio-border-light);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 6px 18px -6px rgba(15, 23, 42, 0.07);
+}
+
+.trio-step-dot--current {
+  background-image: linear-gradient(
+    180deg var(--trio-in-oklab),
+    #7c3aed 0%,
+    #5b21b6 100%
+  );
+  border-color: #5b21b6;
+  box-shadow: 0 2px 8px -1px rgba(109, 40, 217, 0.42);
+}
+
+.trio-step-dot--done {
+  box-shadow: 0 1px 2px rgba(5, 150, 105, 0.12);
+}
+
+.trio-segmented,
+.trio-tablist {
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+.trio-segmented-btn--active,
+.trio-tab[aria-selected="true"] {
+  background-color: #ffffff;
+  border-color: #cfc3fb;
+  color: #5b21b6;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 2px 6px -2px rgba(109, 40, 217, 0.14);
+}
+
+.dark .trio-stepper-card {
+  background-color: #18181b;
+  border-color: #27272a;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.dark .trio-step-dot--current {
+  background-image: linear-gradient(
+    180deg var(--trio-in-oklab),
+    #6366f1 0%,
+    #4f46e5 100%
+  );
+  border-color: #6366f1;
+  box-shadow: 0 2px 10px -1px rgba(99, 102, 241, 0.45);
+}
+
+.dark .trio-segmented,
+.dark .trio-tablist {
+  background-color: #111114;
+  border-color: #27272a;
+}
+
+.dark .trio-segmented-btn--active,
+.dark .trio-tab[aria-selected="true"] {
+  background-color: #18181b;
+  border-color: rgba(99, 102, 241, 0.4);
+  color: #fafafa;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tables & Empty States (mirrors OverviewPage.css EmptyState exactly)        */
+/* -------------------------------------------------------------------------- */
+.trio-table-wrap {
+  background-color: #ffffff;
+  border-color: var(--trio-border-light);
+  box-shadow:
+    inset 0 3px 0 0 rgba(124, 58, 237, 0.82),
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 8px 20px -6px rgba(15, 23, 42, 0.08);
+}
+
+.trio-table-wrap thead {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+.trio-table-wrap tbody tr:hover {
+  background-color: #f7f5ff;
+}
+
+.trio-table-wrap td {
+  font-variant-numeric: tabular-nums;
+}
+
+.trio-empty-wrap > div {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(
+      340px 180px at 50% 24%,
+      rgba(124, 58, 237, 0.065),
+      transparent 75%
+    ),
+    linear-gradient(
+      180deg var(--trio-in-oklab),
+      #ffffff 0%,
+      #faf9ff 100%
+    );
+  border-color: var(--trio-border-light);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 10px 26px -6px rgba(15, 23, 42, 0.08);
+}
+
+.trio-empty-wrap > div > div:first-child {
+  background-color: #f3eeff;
+  background-image: linear-gradient(
+    180deg var(--trio-in-oklab),
+    #f6f2ff 0%,
+    #e7deff 100%
+  );
+  border-color: #cfc3fb;
+  color: #6d28d9;
+  box-shadow:
+    0 4px 12px -2px rgba(124, 58, 237, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.trio-empty-wrap > div h3 {
+  color: #09090b;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.trio-empty-wrap > div p {
+  color: #475569;
+  text-wrap: pretty;
+}
+
+.dark .trio-table-wrap {
+  background-color: #18181b;
+  border-color: #27272a;
+  box-shadow:
+    inset 0 3px 0 0 rgba(99, 102, 241, 0.78),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 10px 24px -8px rgba(0, 0, 0, 0.45);
+}
+
+.dark .trio-table-wrap thead {
+  background-color: #111114;
+  border-color: #27272a;
+  color: #a1a1aa;
+}
+
+.dark .trio-table-wrap tbody {
+  border-color: #27272a;
+}
+
+.dark .trio-table-wrap tbody tr:hover {
+  background-color: rgba(99, 102, 241, 0.08);
+}
+
+.dark .trio-empty-wrap > div {
+  background-color: #18181b;
+  background-image: none;
+  border-color: #27272a;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 10px 26px -6px rgba(0, 0, 0, 0.45);
+}
+
+.dark .trio-empty-wrap > div > div:first-child {
+  background-color: rgba(99, 102, 241, 0.14);
+  background-image: none;
+  border-color: rgba(99, 102, 241, 0.3);
+  color: #a5b4fc;
+  box-shadow: none;
+}
+
+.dark .trio-empty-wrap > div h3 {
+  color: #fafafa;
+}
+
+.dark .trio-empty-wrap > div p {
+  color: #a1a1aa;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reduced Motion & Forced Colors Accessibility                               */
+/* -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .trio-btn-primary,
+  .trio-btn-secondary,
+  .trio-choice-card,
+  .trio-kpi-card,
+  .trio-subcard,
+  .trio-page input,
+  .trio-page select,
+  .trio-page textarea {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .trio-card,
+  .trio-card--accent,
+  .trio-subcard,
+  .trio-kpi-card,
+  .trio-choice-card,
+  .trio-stepper-card,
+  .trio-table-wrap,
+  .trio-empty-wrap > div {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .trio-btn-primary,
+  .trio-btn-secondary {
+    border: 1px solid ButtonText;
+    box-shadow: none;
+  }
+}

@@ -50,11 +50,11 @@ export function MyEventsPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="trio-page space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">My Events</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <h1 className="trio-page-title text-xl font-semibold text-slate-900 dark:text-slate-100">My Events</h1>
+          <p className="trio-page-subtitle mt-1 text-sm text-slate-600 dark:text-slate-400">
             Open any event workspace to inspect schedules, budgets, checklists, and risk reports.
           </p>
         </div>
@@ -72,7 +72,7 @@ export function MyEventsPage() {
           </div>
           <Link
             to="/create"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-violet-600 px-3.5 text-xs font-semibold text-white hover:bg-violet-500"
+            className="trio-btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg bg-violet-600 px-3.5 text-xs font-semibold text-white hover:bg-violet-500"
           >
             <Plus className="h-3.5 w-3.5" /> New Event
           </Link>
@@ -82,21 +82,23 @@ export function MyEventsPage() {
       {error && <ErrorBanner message={error} onDismiss={() => setError('')} />}
 
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#101727] dark:text-slate-400">
+        <div className="trio-card rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#101727] dark:text-slate-400">
           Loading events...
         </div>
       ) : filtered.length === 0 ? (
-        <EmptyState
-          icon={CalendarDays}
-          title={query ? 'No matching events' : 'No events created yet'}
-          description={
-            query
-              ? 'Try clearing your search filter.'
-              : 'Create your first event to see Mastermind, Workhorse, and Devil’s Advocate in action.'
-          }
-        />
+        <div className="trio-empty-wrap">
+          <EmptyState
+            icon={CalendarDays}
+            title={query ? 'No matching events' : 'No events created yet'}
+            description={
+              query
+                ? 'Try clearing your search filter.'
+                : 'Create your first event to see Mastermind, Workhorse, and Devil’s Advocate in action.'
+            }
+          />
+        </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800/80 dark:bg-[#101727]">
+        <div className="trio-table-wrap overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800/80 dark:bg-[#101727]">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-[#0d1422] dark:text-slate-400">
               <tr>
@@ -155,7 +157,7 @@ export function MyEventsPage() {
                       <div className="inline-flex items-center gap-2">
                         <Link
                           to={`/events/${ev.id}`}
-                          className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:border-violet-400 hover:text-violet-700 dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-200 dark:hover:border-violet-500/50 dark:hover:text-violet-300"
+                          className="trio-btn-secondary rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:border-violet-400 hover:text-violet-700 dark:border-slate-700 dark:bg-[#0b111d] dark:text-slate-200 dark:hover:border-violet-500/50 dark:hover:text-violet-300"
                         >
                           Open
                         </Link>

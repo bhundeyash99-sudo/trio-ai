@@ -50,15 +50,21 @@ export function AgentActivityTab({ event }) {
       <div className="grid gap-4 md:grid-cols-3">
         {agents.map((ag) => {
           const Icon = ag.icon;
+          const kpiModifier =
+            ag.key === 'workhorse'
+              ? 'trio-kpi-card--blue'
+              : ag.key === 'devilsAdvocate'
+                ? 'trio-kpi-card--cyan'
+                : '';
           return (
             <div
               key={ag.key}
-              className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800/80 dark:bg-[#101727]"
+              className={`trio-kpi-card ${kpiModifier} rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800/80 dark:bg-[#101727]`}
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${ag.accent}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border shadow-xs ${ag.accent}`}
                   >
                     <Icon className="h-4 w-4" />
                   </div>
@@ -75,7 +81,7 @@ export function AgentActivityTab({ event }) {
       </div>
 
       {/* Real Execution Timeline */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800/80 dark:bg-[#101727]">
+      <div className="trio-card rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800/80 dark:bg-[#101727]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Live Orchestration Log
@@ -92,7 +98,7 @@ export function AgentActivityTab({ event }) {
             executionHistory.map((entry, idx) => (
               <div
                 key={idx}
-                className="flex flex-col gap-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-[#0b111d] sm:flex-row sm:items-center sm:justify-between"
+                className="trio-subcard flex flex-col gap-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-[#0b111d] sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-start gap-2.5">
                   <StatusBadge status={entry.status} />
@@ -119,7 +125,7 @@ export function AgentActivityTab({ event }) {
       {/* Mastermind Breakdown & Devil's Advocate Cycle Summary */}
       <div className="grid gap-5 lg:grid-cols-2">
         {mastermindOutput && (
-          <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800/80 dark:bg-[#101727]">
+          <div className="trio-card rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800/80 dark:bg-[#101727]">
             <h3 className="text-sm font-semibold text-violet-700 dark:text-violet-300">
               Mastermind Strategy & Activity Breakdown
             </h3>
@@ -130,7 +136,7 @@ export function AgentActivityTab({ event }) {
               {mastermindOutput.activities.map((act) => (
                 <div
                   key={act.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-800 dark:bg-[#0b111d]"
+                  className="trio-subcard flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-800 dark:bg-[#0b111d]"
                 >
                   <div>
                     <span className="font-medium text-slate-900 dark:text-slate-200">{act.name}</span>
@@ -146,7 +152,7 @@ export function AgentActivityTab({ event }) {
           </div>
         )}
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800/80 dark:bg-[#101727]">
+        <div className="trio-card rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800/80 dark:bg-[#101727]">
           <h3 className="text-sm font-semibold text-cyan-700 dark:text-cyan-300">
             Devil's Advocate Revision Cycles
           </h3>
@@ -159,7 +165,7 @@ export function AgentActivityTab({ event }) {
               {revisionCycles.map((cyc) => (
                 <div
                   key={cyc.cycleNumber}
-                  className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-[#0b111d]"
+                  className="trio-subcard rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-[#0b111d]"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-slate-900 dark:text-slate-200">
@@ -188,7 +194,7 @@ export function AgentActivityTab({ event }) {
       </div>
 
       {workhorseOutput?.alternativeArrangements?.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800/80 dark:bg-[#101727]">
+        <div className="trio-card rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800/80 dark:bg-[#101727]">
           <h3 className="text-sm font-semibold text-blue-700 dark:text-blue-300">
             Workhorse Alternative Arrangements
           </h3>

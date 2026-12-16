@@ -12,7 +12,9 @@ const AUTH_ERROR_MESSAGES = {
   'auth/popup-blocked': 'Pop-up was blocked by your browser. Please allow pop-ups for this site and try again.',
   'auth/network-request-failed': 'Network error. Please check your internet connection and try again.',
   'auth/too-many-requests': 'Too many attempts. Please wait a moment before trying again.',
-  'auth/requires-recent-login': 'Please sign in again to complete this action.'
+  'auth/requires-recent-login': 'Please sign in again to complete this action.',
+  'auth/unauthorized-domain': 'This domain is not authorized in Firebase Authentication. Add it under Firebase Console > Authentication > Settings > Authorized domains.',
+  'auth/account-exists-with-different-credential': 'An account already exists with the same email using a different sign-in method.'
 };
 
 export function getFirebaseAuthErrorMessage(error, fallback = 'Authentication failed. Please try again.') {

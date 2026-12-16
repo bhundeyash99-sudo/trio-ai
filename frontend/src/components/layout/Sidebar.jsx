@@ -39,19 +39,19 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
   }, [mobileOpen, onCloseMobile]);
 
   const sidebarContent = (
-    <div className="flex h-full flex-col border-r border-slate-200 bg-white dark:border-slate-800/80 dark:bg-[#0b111d]">
+    <div className="flex h-full flex-col border-r border-[#367889]/35 bg-[#092D3B] bg-gradient-to-b from-[#092D3B] via-[#092D3B] to-[#123F50]">
       {/* Brand header */}
-      <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800/80">
+      <div className="flex h-16 items-center justify-between border-b border-[#367889]/30 px-4">
         <div className="flex items-center gap-2.5 overflow-hidden">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-500/30 bg-violet-600/15 text-violet-600 dark:text-violet-400">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#F5D45E]/40 bg-[#123F50] text-[#F5D45E]">
             <Sparkles className="h-4 w-4" />
           </div>
           {!collapsed && (
             <div className="min-w-0">
-              <div className="text-sm font-semibold tracking-wide text-slate-900 dark:text-slate-100">
+              <div className="text-sm font-semibold tracking-wide text-white">
                 TRIO AI
               </div>
-              <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="truncate text-[11px] text-[#FFF1D6]/75">
                 Three Agents. One Smarter Event.
               </div>
             </div>
@@ -60,7 +60,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
         <button
           type="button"
           onClick={onCloseMobile}
-          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 lg:hidden"
+          className="rounded-lg p-1.5 text-white/75 hover:bg-[#123F50] hover:text-white lg:hidden"
           aria-label="Close navigation"
         >
           <X className="h-4 w-4" />
@@ -81,8 +81,8 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
               className={({ isActive }) =>
                 `trio-sidebar-nav-link flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-200'
-                    : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
+                    ? 'border-[#F5D45E]/55 bg-[#FFF1D6] text-[#123F50] shadow-[inset_3px_0_0_0_#F5D45E]'
+                    : 'border-transparent text-white/90 hover:bg-[#123F50]/85 hover:text-white'
                 }`
               }
               title={collapsed ? item.label : undefined}
@@ -91,7 +91,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                 <>
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      isActive ? 'text-violet-600 dark:text-violet-300' : 'text-slate-500 dark:text-slate-400'
+                      isActive ? 'text-[#123F50]' : 'text-white/80'
                     }`}
                   />
                   {!collapsed && <span className="truncate">{item.label}</span>}
@@ -103,38 +103,37 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
       </nav>
 
       {/* Multi-Agent Core + Collapse toggle */}
-      <div className="space-y-2.5 border-t border-slate-200 p-3 dark:border-slate-800/80">
+      <div className="space-y-2.5 border-t border-[#367889]/30 p-3">
         {!collapsed && (
           <div
-            className="trio-sidebar-core rounded-xl border bg-slate-50 p-3 transition-colors dark:bg-[#101727]"
+            className="trio-sidebar-core rounded-xl border bg-[#123F50] p-3 transition-colors"
           >
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#FFF1D6]">
                 Multi-Agent Core
               </p>
               <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: activeTheme.primary }}
+                className="h-2 w-2 rounded-full bg-[#F5D45E] ring-2 ring-[#F5D45E]/30"
               />
             </div>
 
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-200">
-              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-violet-200 bg-white px-2 py-0.5 text-slate-800 dark:border-violet-500/30 dark:bg-[#0b111d] dark:text-slate-200">
-                <BrainCircuit className="h-3 w-3 shrink-0 text-violet-600 dark:text-violet-400" />
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-[11px] font-medium text-white">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#367889]/60 bg-[#092D3B] px-2 py-0.5 text-white">
+                <BrainCircuit className="h-3 w-3 shrink-0 text-[#367889]" />
                 <span>Mastermind</span>
               </span>
 
-              <ArrowRight className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
+              <ArrowRight className="h-3 w-3 shrink-0 text-[#FFF1D6]/60" />
 
-              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-blue-200 bg-white px-2 py-0.5 text-slate-800 dark:border-blue-500/30 dark:bg-[#0b111d] dark:text-slate-200">
-                <Hammer className="h-3 w-3 shrink-0 text-blue-600 dark:text-blue-400" />
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#F5D45E]/45 bg-[#092D3B] px-2 py-0.5 text-[#F5D45E]">
+                <Hammer className="h-3 w-3 shrink-0 text-[#F5D45E]" />
                 <span>Workhorse</span>
               </span>
 
-              <ArrowRight className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
+              <ArrowRight className="h-3 w-3 shrink-0 text-[#FFF1D6]/60" />
 
-              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-cyan-200 bg-white px-2 py-0.5 text-slate-800 dark:border-cyan-500/30 dark:bg-[#0b111d] dark:text-slate-200">
-                <ShieldAlert className="h-3 w-3 shrink-0 text-cyan-600 dark:text-cyan-400" />
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#F18B72]/45 bg-[#092D3B] px-2 py-0.5 text-[#F18B72]">
+                <ShieldAlert className="h-3 w-3 shrink-0 text-[#F18B72]" />
                 <span>Devil's Advocate</span>
               </span>
             </div>
@@ -146,7 +145,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
           onClick={onToggleCollapse}
           aria-expanded={!collapsed}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="hidden w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-[#101727] dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200 lg:flex"
+          className="hidden w-full items-center justify-center gap-2 rounded-lg border border-[#367889]/45 bg-[#123F50] px-3 py-2 text-xs font-medium text-white/90 transition-colors hover:border-[#F5D45E]/50 hover:text-[#FFF1D6] lg:flex"
         >
           {collapsed ? (
             <ChevronRight className="h-4 w-4" />

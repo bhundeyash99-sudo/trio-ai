@@ -38,22 +38,22 @@
   left: 3px;
 }
 
-/* Light Mode wave layers */
+/* Subtle flowing teal & warm shimmer waves on the rich dark teal sidebar */
 .trio-sidebar-nav-link::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 44' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='lw1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%236366f1' stop-opacity='0.04'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,22 C40,11 80,11 120,22 C160,33 200,33 240,22 L240,44 L0,44 Z' fill='url(%23lw1)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 44' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='lw1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23367889' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%23123F50' stop-opacity='0.08'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,22 C40,11 80,11 120,22 C160,33 200,33 240,22 L240,44 L0,44 Z' fill='url(%23lw1)'/%3E%3C/svg%3E");
 }
 
 .trio-sidebar-nav-link::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 44' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='lw2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1' stop-opacity='0.10'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6' stop-opacity='0.02'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,26 C40,34 80,34 120,26 C160,18 200,18 240,26 L240,44 L0,44 Z' fill='url(%23lw2)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 44' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='lw2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFF1D6' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%23367889' stop-opacity='0.04'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,26 C40,34 80,34 120,26 C160,18 200,18 240,26 L240,44 L0,44 Z' fill='url(%23lw2)'/%3E%3C/svg%3E");
 }
 
-/* Dark Mode wave layers */
-.dark .trio-sidebar-nav-link::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 44' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='dw1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6' stop-opacity='0.22'/%3E%3Cstop offset='100%25' stop-color='%236366f1' stop-opacity='0.05'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,22 C40,11 80,11 120,22 C160,33 200,33 240,22 L240,44 L0,44 Z' fill='url(%23dw1)'/%3E%3C/svg%3E");
+/* Active Warm Cream nav pill wave layers (subtle Muted Teal & Mustard) */
+.trio-sidebar-nav-link[aria-current="page"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 44' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='aw1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23367889' stop-opacity='0.18'/%3E%3Cstop offset='100%25' stop-color='%23123F50' stop-opacity='0.04'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,22 C40,11 80,11 120,22 C160,33 200,33 240,22 L240,44 L0,44 Z' fill='url(%23aw1)'/%3E%3C/svg%3E");
 }
 
-.dark .trio-sidebar-nav-link::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 44' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='dw2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23818cf8' stop-opacity='0.16'/%3E%3Cstop offset='100%25' stop-color='%23a78bfa' stop-opacity='0.03'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,26 C40,34 80,34 120,26 C160,18 200,18 240,26 L240,44 L0,44 Z' fill='url(%23dw2)'/%3E%3C/svg%3E");
+.trio-sidebar-nav-link[aria-current="page"]::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 44' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='aw2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F5D45E' stop-opacity='0.22'/%3E%3Cstop offset='100%25' stop-color='%23FFF1D6' stop-opacity='0.04'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,26 C40,34 80,34 120,26 C160,18 200,18 240,26 L240,44 L0,44 Z' fill='url(%23aw2)'/%3E%3C/svg%3E");
 }
 
 /* Hover & active wave visibility */
@@ -104,19 +104,19 @@
   }
 }
 
-/* Multi-Agent Core refined purple/indigo outer border & soft glow */
+/* Multi-Agent Core subtle Mustard border & soft glow */
 .trio-sidebar-core {
-  border-color: rgba(124, 58, 237, 0.34);
+  border-color: rgba(245, 212, 94, 0.45);
   box-shadow:
-    0 0 0 1px rgba(124, 58, 237, 0.06),
-    0 4px 14px -4px rgba(109, 40, 217, 0.14);
+    0 0 0 1px rgba(245, 212, 94, 0.1),
+    0 4px 16px -4px rgba(0, 0, 0, 0.25);
 }
 
 .dark .trio-sidebar-core {
-  border-color: rgba(129, 140, 248, 0.42);
+  border-color: rgba(245, 212, 94, 0.45);
   box-shadow:
-    0 0 0 1px rgba(139, 92, 246, 0.10),
-    0 4px 16px -4px rgba(99, 102, 241, 0.22);
+    0 0 0 1px rgba(245, 212, 94, 0.1),
+    0 4px 16px -4px rgba(0, 0, 0, 0.32);
 }
 
 @media (forced-colors: active) {

@@ -20,25 +20,25 @@ export function StepBasicInfo({ data, onChange, errors }) {
       {/* Dynamic Event Theme Illustration Banner */}
       <div
         key={theme.key}
-        className="trio-create-theme-banner animate-theme-switch flex flex-wrap items-center justify-between gap-5 rounded-xl border border-indigo-200/75 bg-gradient-to-r from-indigo-100/75 via-purple-100/60 to-amber-100/60 px-6 py-5 transition-colors dark:border-indigo-500/30 dark:from-indigo-950/40 dark:via-purple-950/30 dark:to-zinc-900 sm:px-7 sm:py-6"
+        className="trio-create-theme-banner animate-theme-switch flex flex-wrap items-center justify-between gap-5 rounded-xl border border-[#367889]/35 bg-[#FFF1D6] px-6 py-5 transition-colors dark:border-[#367889]/45 dark:bg-[#092D3B] sm:px-7 sm:py-6"
       >
         <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-indigo-200/70 bg-indigo-100/75 text-2xl shadow-2xs dark:border-indigo-500/30 dark:bg-indigo-500/15 sm:h-14 sm:w-14">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#367889]/35 bg-white/90 text-2xl shadow-2xs dark:border-[#F5D45E]/35 dark:bg-[#092D3B] sm:h-14 sm:w-14">
             <span aria-hidden="true">{theme.primaryEmoji}</span>
           </div>
           <div className="space-y-0.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#367889] dark:text-[#F5D45E]">
               Active Event Theme
             </div>
-            <div className="text-base font-semibold text-slate-900 dark:text-zinc-100">
+            <div className="text-base font-semibold text-[#092D3B] dark:text-[#FFF1D6]">
               {theme.label}
             </div>
-            <div className="text-xs text-slate-600 dark:text-zinc-400">{theme.tagline}</div>
+            <div className="text-xs text-[#123F50] dark:text-[#FFF1D6]/75">{theme.tagline}</div>
           </div>
         </div>
 
         <div
-          className="flex items-center gap-2.5 rounded-full border border-slate-200/60 bg-white/90 px-4 py-2 text-lg shadow-2xs dark:border-zinc-700/80 dark:bg-zinc-800/90"
+          className="flex items-center gap-2.5 rounded-full border border-[#367889]/25 bg-white/90 px-4 py-2 text-lg shadow-2xs dark:border-[#367889]/45 dark:bg-[#092D3B]/90"
           aria-label={`${theme.label} decorative icons`}
         >
           {theme.emojis.map((emoji, idx) => (
@@ -50,10 +50,10 @@ export function StepBasicInfo({ data, onChange, errors }) {
       </div>
 
       <div>
-        <h2 className="relative pl-3 text-lg font-semibold tracking-tight text-slate-900 before:absolute before:left-0 before:top-1.5 before:h-4 before:w-1 before:rounded-full before:bg-indigo-600 dark:text-zinc-50 dark:before:bg-indigo-500">
+        <h2 className="relative pl-3 text-lg font-semibold tracking-tight text-[#092D3B] before:absolute before:left-0 before:top-1.5 before:h-4 before:w-1 before:rounded-full before:bg-[#367889] dark:text-[#FFF1D6] dark:before:bg-[#F5D45E]">
           Basic Information
         </h2>
-        <p className="mt-1.5 text-sm text-slate-500 dark:text-zinc-400">
+        <p className="mt-1.5 text-sm text-[#123F50] dark:text-[#FFF1D6]/75">
           Define the core parameters of your event so TRIO can size logistics, schedules, and budgets accurately.
         </p>
       </div>

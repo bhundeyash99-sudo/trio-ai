@@ -12,6 +12,8 @@ import {
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
     signInWithPopup,
+    signInWithRedirect,
+    getRedirectResult,
     signOut,
     sendPasswordResetEmail,
     updateProfile,
@@ -36,6 +38,8 @@ export function AuthProvider({ children }) {
             if (!auth.currentUser) return null;
             return auth.currentUser.getIdToken();
         });
+
+        getRedirectResult(auth).catch(() => {});
 
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             const nextUid = currentUser?.uid || null;
@@ -84,8 +88,16 @@ export function AuthProvider({ children }) {
     };
 
     const loginWithGoogle = async () => {
-        const result = await signInWithPopup(auth, googleProvider);
-        return result.user;
+        try {
+            const result = await signInWithPopup(auth, googleProvider);
+            return result.user;
+        } catch (err) {
+            if (err?.code === 'auth/popup-blocked') {
+                await signInWithRedirect(auth, googleProvider);
+                return null;
+            }
+            throw err;
+        }
     };
 
     const logout = async () => {

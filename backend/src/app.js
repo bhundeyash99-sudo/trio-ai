@@ -34,6 +34,7 @@ export function createApp({
   app.set('trust proxy', 1);
   app.use(
     helmet({
+      crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],

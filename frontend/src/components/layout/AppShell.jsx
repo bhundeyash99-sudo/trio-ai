@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { KeyRound, Menu, Moon, Plus, Sun } from 'lucide-react';
+import { KeyRound, LogOut, Menu, Moon, Plus, Sun } from 'lucide-react';
 import { Sidebar } from './Sidebar.jsx';
 import { useAiConfig } from '../../context/AiConfigContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useThemeMode } from '../../context/ThemeModeContext.jsx';
 
 function ThemeModeSwitcher() {
@@ -92,6 +93,17 @@ export function AppShell({ children }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { isDemoMode, openSetupModal } = useAiConfig();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } catch {
+      // Auth state listener handles session state
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-[#080c14] dark:text-slate-100">
@@ -139,6 +151,26 @@ export function AppShell({ children }) {
               <Plus className="h-3.5 w-3.5" />
               <span>Create Event</span>
             </Link>
+            {user && (
+              <div className="flex items-center gap-1.5 border-l border-slate-200 pl-2.5 dark:border-slate-800">
+                <span
+                  className="hidden max-w-[140px] truncate text-xs font-medium text-slate-600 dark:text-slate-300 md:inline"
+                  title={user.email || user.displayName || 'Signed in user'}
+                >
+                  {user.displayName || user.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-2.5 text-xs font-medium text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:bg-[#101727] dark:text-slate-300 dark:hover:border-rose-500/40 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
+                  title="Sign out"
+                  aria-label="Sign out"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Sign out</span>
+                </button>
+              </div>
+            )}
           </div>
         </header>
 

@@ -8,17 +8,34 @@
  *   node scripts/backfill-firebase-claims.mjs --apply  # applies custom claims
  */
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
-import { getAuth } from 'firebase-admin/auth';
-import { getFirebaseAdminApp } from '../backend/src/config/firebaseAdmin.js';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const backendRequire = createRequire(path.resolve(__dirname, '../backend/package.json'));
+const dotenv = backendRequire('dotenv');
+
 dotenv.config({ path: path.resolve(__dirname, '../backend/.env') });
+
+const { getAuth } = await import(
+  pathToFileURL(backendRequire.resolve('firebase-admin/auth')).href
+);
+const { getFirebaseAdminApp } = await import('../backend/src/config/firebaseAdmin.js');
 
 const APPLY = process.argv.includes('--apply');
 
 async function main() {
+  const hasExplicitCreds = Boolean(
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim() ||
+      (process.env.FIREBASE_CLIENT_EMAIL?.trim() && process.env.FIREBASE_PRIVATE_KEY?.trim()) ||
+      process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim()
+  );
+  if (!hasExplicitCreds) {
+    throw new Error(
+      'Missing Firebase Admin credentials. Configure backend/.env (or environment variables) with FIREBASE_SERVICE_ACCOUNT_JSON, GOOGLE_APPLICATION_CREDENTIALS, or FIREBASE_PROJECT_ID + FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY.'
+    );
+  }
+
   const app = getFirebaseAdminApp();
   const auth = getAuth(app);
 

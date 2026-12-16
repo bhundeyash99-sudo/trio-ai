@@ -53,10 +53,6 @@ export function createApp({
     .map((s) => s.trim().replace(/\/$/, ''))
     .filter(Boolean);
 
-  if (env.railwayPublicDomain) {
-    allowedOrigins.push(`https://${env.railwayPublicDomain.replace(/^https?:\/\//, '').replace(/\/$/, '')}`);
-  }
-
   app.use(
     cors({
       origin(origin, callback) {
@@ -69,9 +65,6 @@ export function createApp({
           env.nodeEnv !== 'production' &&
           /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalizedOrigin)
         ) {
-          return callback(null, true);
-        }
-        if (/^https:\/\/[a-z0-9-]+\.up\.railway\.app$/i.test(normalizedOrigin) && allowedOrigins.every((o) => /localhost|railway\.app/.test(o))) {
           return callback(null, true);
         }
         const corsErr = new Error(`Origin ${origin} is not allowed by CORS`);
@@ -89,7 +82,7 @@ export function createApp({
     app.use('/api', generalApiLimiter);
   }
 
-  // Root and /api health checks for Railway & load balancers
+  // Root and /api health checks
   const healthRouter = createHealthRouter();
   app.use('/', healthRouter);
   app.use('/api', healthRouter);
@@ -98,7 +91,7 @@ export function createApp({
   app.use('/api', requireAuth, createAiConfigRouter({ keyManager, testKeyFn }));
   app.use('/api', requireAuth, createEventRouter({ store, llmGenerate, requireLiveKey, keyManager }));
 
-  // Serve built React frontend in combined Railway deployment when dist exists
+  // Serve built React frontend when dist exists and SERVE_FRONTEND is enabled
   const indexHtmlPath = path.join(frontendDistDir, 'index.html');
   if (serveFrontend && fs.existsSync(indexHtmlPath)) {
     app.use(

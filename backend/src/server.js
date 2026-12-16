@@ -8,9 +8,7 @@ async function startServer() {
   const app = createApp();
 
   const server = app.listen(env.port, env.host, async () => {
-    const publicOrigin = env.railwayPublicDomain
-      ? `https://${env.railwayPublicDomain}`
-      : `http://${env.host}:${env.port}`;
+    const publicOrigin = `http://${env.host}:${env.port}`;
 
     console.log(`TRIO AI Backend listening on ${publicOrigin} (port ${env.port})`);
     console.log(`Storage engine: ${dbInfo.mode}`);

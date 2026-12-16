@@ -32,7 +32,6 @@ export const env = {
   host: process.env.HOST?.trim() || '0.0.0.0',
   nodeEnv: process.env.NODE_ENV || 'development',
   frontendUrl: process.env.FRONTEND_URL?.trim() || 'http://localhost:5173',
-  railwayPublicDomain: process.env.RAILWAY_PUBLIC_DOMAIN?.trim() || '',
   serveFrontend: process.env.SERVE_FRONTEND !== 'false',
   frontendDistPath: path.resolve(__dirname, '../../../frontend/dist'),
   databaseUrl: process.env.DATABASE_URL?.trim() || '',

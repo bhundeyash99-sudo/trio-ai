@@ -22,7 +22,7 @@ export function isPostgresConfigured() {
 function buildSslConfig(databaseUrl, pgSslMode) {
   if (pgSslMode === 'disable') return false;
   if (pgSslMode === 'require') return { rejectUnauthorized: false };
-  const isInternalHost = /@(localhost|127\.0\.0\.1|[^/]*\.railway\.internal)(:|\/|$)/i.test(
+  const isInternalHost = /@(localhost|127\.0\.0\.1)(:|\/|$)/i.test(
     databaseUrl
   );
   return isInternalHost ? false : { rejectUnauthorized: false };

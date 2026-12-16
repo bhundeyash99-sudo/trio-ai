@@ -16,7 +16,6 @@ import {
 import { computeConsecutiveDates } from '../src/utils/dateHelpers.js';
 import { getEventTheme } from '../src/utils/eventTheme.js';
 import { api } from '../src/services/api.js';
-import { auditApi } from '../src/services/auditApi.js';
 
 test('scheduleHelpers sanitize notes, detect transitions, resolve schedule, and count activities', () => {
   assert.equal(
@@ -185,33 +184,5 @@ test('api client deduplicates concurrent GETs, invalidates cache on POST, parses
   } finally {
     globalThis.fetch = originalFetch;
     api.clearCache();
-  }
-});
-
-test('auditApi attaches Authorization Bearer header, requests comparisons cleanly, and returns CSV export text', async () => {
-  const originalFetch = globalThis.fetch;
-  try {
-    let seenAuth = '';
-    globalThis.fetch = async (url, init = {}) => {
-      seenAuth = init.headers?.Authorization || '';
-      if (url.includes('/export?format=csv')) {
-        return new Response('Test ID,Status\nSEC-1,PASS', { status: 200 });
-      }
-      return new Response(JSON.stringify({ audits: [], comparison: { comparable: true } }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    };
-
-    await auditApi.listAudits({ token: 'trio.tok.sig' });
-    assert.equal(seenAuth, 'Bearer trio.tok.sig');
-
-    const cmp = await auditApi.compareAudits('run-1', 'run-2');
-    assert.equal(cmp.comparison.comparable, true);
-
-    const csvText = await auditApi.exportAuditText('run-1', 'csv');
-    assert.ok(csvText.includes('SEC-1,PASS'));
-  } finally {
-    globalThis.fetch = originalFetch;
   }
 });

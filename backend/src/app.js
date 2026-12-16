@@ -13,18 +13,11 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { createHealthRouter } from './routes/healthRoutes.js';
 import { createEventRouter } from './routes/eventRoutes.js';
 import { createAiConfigRouter } from './routes/aiConfigRoutes.js';
-import { createAuthRouter } from './audit/auth/authRoutes.js';
-import { createAuditRouter } from './audit/routes/auditRoutes.js';
-import { auditStore } from './audit/storage/auditStore.js';
-import { authService } from './audit/auth/authService.js';
 import { generateStructuredAgentResponse, testGeminiApiKey } from './services/geminiService.js';
 import { keyManager as defaultKeyManager } from './services/keyManager.js';
 
 export function createApp({
   store = eventStore,
-  auditDbStore = auditStore,
-  auditAuthService = authService,
-  auditEngines = {},
   llmGenerate = generateStructuredAgentResponse,
   keyManager = defaultKeyManager,
   testKeyFn = testGeminiApiKey,
@@ -85,7 +78,7 @@ export function createApp({
     })
   );
 
-  app.use(express.json({ limit: '16mb' }));
+  app.use(express.json({ limit: '1mb' }));
 
   if (enableRateLimit) {
     app.use('/api', statusReadLimiter);
@@ -99,17 +92,6 @@ export function createApp({
 
   app.use('/api', createAiConfigRouter({ keyManager, testKeyFn }));
   app.use('/api', createEventRouter({ store, llmGenerate, requireLiveKey, keyManager }));
-  app.use('/api', createAuthRouter({ store: auditDbStore, authService: auditAuthService }));
-  app.use(
-    '/api',
-    createAuditRouter({
-      store: auditDbStore,
-      authService: auditAuthService,
-      keyManager,
-      llmGenerate,
-      customEngines: auditEngines
-    })
-  );
 
   // Serve built React frontend in combined Railway deployment when dist exists
   const indexHtmlPath = path.join(frontendDistDir, 'index.html');

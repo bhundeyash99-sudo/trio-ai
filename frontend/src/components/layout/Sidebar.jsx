@@ -12,7 +12,6 @@ import {
   PlusCircle,
   Settings,
   ShieldAlert,
-  ShieldCheck,
   Sparkles,
   X
 } from 'lucide-react';
@@ -23,7 +22,6 @@ const NAV_ITEMS = [
   { to: '/create', label: 'Create Event', icon: PlusCircle },
   { to: '/events', label: 'My Events', icon: CalendarDays },
   { to: '/logs', label: 'Logs', icon: FileText },
-  { to: '/audits', label: 'Website Audits', icon: ShieldCheck },
   { to: '/settings', label: 'Settings', icon: Settings }
 ];
 
